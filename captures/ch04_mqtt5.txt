@@ -1,0 +1,55 @@
+
+== CONNACK: what the broker says about itself
+  CONNACK flags=0000 len=53 session_present=0 code=0x00 props=[Topic Alias Maximum = 10; Assigned Client Identifier = auto-52B659CC-F588-B4B2-9470-9D7EA2BE18EE; Receive Maximum = 20]
+
+== Reason codes on acknowledgements
+  publish QoS 1, nobody subscribed: PUBACK flags=0000 len=3 id=1 reason=0x10
+  subscribe to secret/# (the ACL grants public/# only): SUBACK flags=0000 len=4 id=1 granted=0x01
+  subscribe to public/#: SUBACK flags=0000 len=4 id=2 granted=0x01
+  publish QoS 1 to secret/x: PUBACK flags=0000 len=3 id=3 reason=0x87
+  first 'same' after the second connects: DISCONNECT flags=0000 len=1 reason=0x8E
+
+== Session Expiry Interval: a session that ends on its own
+  session expiry 3 s, back after 1 s: session_present=1
+  session expiry 3 s, back after 4 s: session_present=0
+  no Session Expiry Interval at all (default 0), back at once: session_present=0
+
+== Message Expiry Interval: a command that must not run late
+  reconnect after 3 s: CONNACK flags=0000 len=9 session_present=1 code=0x00 props=[Topic Alias Maximum = 10; Receive Maximum = 20]
+  gets: PUBLISH flags=0010 len=20 topic='cmd/me' qos=1 retain=0 dup=0 id=2 payload=b'long' props=[Message Expiry Interval = 57]
+
+== Receive Maximum: the client limits what the broker keeps in flight
+  gets: PUBLISH flags=0010 len=10 topic='rm/0' qos=1 retain=0 dup=0 id=1 payload=b'x'
+  gets: PUBLISH flags=0010 len=10 topic='rm/1' qos=1 retain=0 dup=0 id=2 payload=b'x'
+  gets: PUBLISH flags=0010 len=10 topic='rm/2' qos=1 retain=0 dup=0 id=3 payload=b'x'
+  Receive Maximum 3, 8 QoS 1 messages published: 3 PUBLISH packets before any PUBACK
+
+== Maximum Packet Size: the broker will not send what the client cannot hold
+  gets: PUBLISH flags=0000 len=21 topic='mp/small' qos=0 retain=0 dup=0 payload=b'xxxxxxxxxx'
+  Maximum Packet Size 60, one 10 byte and one 100 byte payload published: 1 PUBLISH packet(s) received
+
+== Topic Alias: the topic name sent once
+  broker's Topic Alias Maximum: Topic Alias Maximum = 10
+  with the alias: first PUBLISH 40 bytes, later ones 12 bytes; without an alias: 37 bytes
+  subscriber gets: PUBLISH flags=0000 len=35 topic='plant/line1/oven/temperature' qos=0 retain=0 dup=0 payload=b'21.5'
+  subscriber gets: PUBLISH flags=0000 len=35 topic='plant/line1/oven/temperature' qos=0 retain=0 dup=0 payload=b'21.6'
+
+== Response Topic and Correlation Data: carried through unchanged
+  subscriber gets: PUBLISH flags=0000 len=66 topic='cmd/d1/reboot' qos=0 retain=0 dup=0 payload=b'\x01' props=[Response Topic = resp/ctrl1; Correlation Data = 0x002a; Content Type = application/cbor; Payload Format Indicator = 0; User Property = fw=1.4]
+
+== Shared subscription: one group, several workers
+  9 messages, 3 members of the group: messages per member 3, 3, 3
+
+== Subscription options: No Local and Retain Handling
+  No Local set, publishing to my own subscription: 0 PUBLISH packets back
+  Retain Handling send retained (0), first subscribe: 1 retained message(s)
+  Retain Handling send retained (0), subscribing again: 1 retained message(s)
+  Retain Handling send only on a new subscription (1), first subscribe: 1 retained message(s)
+  Retain Handling send only on a new subscription (1), subscribing again: 0 retained message(s)
+  Retain Handling never send (2), first subscribe: 0 retained message(s)
+  Retain Handling never send (2), subscribing again: 0 retained message(s)
+
+== Will Delay Interval: a will that waits for the client to come back
+  will delay 3 s, connection lost at 0 s: no will within 1.5 s
+  client reconnected at 1.5 s, inside the delay: no will arrived in the next 4 s
+  client then lost again, will delay 3 s: will after 3.9 s

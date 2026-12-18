@@ -1,0 +1,25 @@
+$ mosquitto_pub -p $PORT -t dev/d1/status -r -m online
+$ mosquitto_sub -p $PORT -t 'dev/#' -W 1 -F '%I retained=%r qos=%q %t %p'
+2026-12-17T23:15:11+0000 retained=1 qos=0 dev/d1/status online
+Timed out
+$ mosquitto_sub -p $PORT -t dev/d1/telemetry -C 3 -F '%t %p'
+dev/d1/telemetry 21.0
+dev/d1/telemetry 21.1
+dev/d1/telemetry 21.2
+$ mosquitto_pub -d -p $PORT -i d1 -q 1 -t dev/d1/telemetry -m 21.3
+Client d1 sending CONNECT
+Client d1 received CONNACK (0)
+Client d1 sending PUBLISH (d0, q1, r0, m1, 'dev/d1/telemetry', ... (4 bytes))
+Client d1 received PUBACK (Mid: 1, RC:0)
+Client d1 sending DISCONNECT
+$ mosquitto_pub -p $PORT -t dev/d1/status -r -n
+$ mosquitto_sub -p $PORT -t 'dev/#' -W 1 -F '%t %p'; echo "exit status $?"
+Timed out
+exit status 27
+$ grep d1 mosquitto.log
+New client connected from 127.0.0.1:46780 as d1 (p2, c1, k60).
+Sending CONNACK to d1 (0, 0)
+Received PUBLISH from d1 (d0, q1, r0, m1, 'dev/d1/telemetry', ... (4 bytes))
+Sending PUBACK to d1 (m1, rc0)
+Received DISCONNECT from d1
+Client d1 disconnected.

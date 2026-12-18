@@ -1,0 +1,25 @@
+pass  start succeeds against CONNACK 0 and SUBACK 1
+pass  first packet is CONNECT (type 1)
+pass  CONNECT flags are will, will QoS 1, will retain, persistent session (0x2C)
+pass  keepalive field is 60
+sent in start-up (82 bytes): 10 26 00 04 4D 51 54 54 04 2C 00 3C 00 02 64 31 00 0D 64 65 76 2F 64 31 2F 73 74 61 74 75 73 00 07 6F 66 66 6C 69 6E 65 82 0F 00 01 00 0A 64 65 76 2F 64 31 2F 63 6D 64 01 33 17 00 0D 64 65 76 2F 64 31 2F 73 74 61 74 75 73 00 02 6F 6E 6C 69 6E 65
+pass  CONNACK 5 (not authorized) makes start fail
+pass  no CONNACK makes start fail
+pass  second send failing makes start fail
+pass  poll returns 0 after a command
+pass  command text reaches on_command
+pass  PUBACK carries packet identifier 0x1234
+sent after the command (4 bytes): 40 02 12 34
+pass  no PINGREQ one millisecond before half a keepalive
+pass  PINGREQ at half a keepalive
+pass  link still alive one millisecond before a whole keepalive
+pass  link declared dead at a whole keepalive of silence
+pass  truncated PUBLISH makes poll ask for a reconnect
+pass  a 393 byte PUBLISH is dropped, not copied past the buffer
+pass  the packet behind it is read
+pass  telemetry PUBLISH sent when due
+pass  a SUBACK cut off after its first byte fails the start
+pass  QoS 1 PUBLISH without a packet identifier is refused
+pass  a command between CONNACK and SUBACK does not fail the start
+pass  and it reaches the application
+22 tests, 0 failed

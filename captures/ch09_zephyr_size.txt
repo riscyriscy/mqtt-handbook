@@ -1,0 +1,15 @@
+--- memory regions
+           FLASH:       76644 B       256 KB     29.24%
+             RAM:       38920 B        64 KB     59.39%
+--- arm-none-eabi-size of the MQTT library objects and of the application
+   text	   data	    bss	    dec	    hex	filename
+    696	      0	      0	    696	    2b8	zephyr/subsys/net/lib/mqtt/CMakeFiles/subsys__net__lib__mqtt.dir/mqtt_rx.c.obj
+   1774	      0	      0	   1774	    6ee	zephyr/subsys/net/lib/mqtt/CMakeFiles/subsys__net__lib__mqtt.dir/mqtt.c.obj
+    394	      0	      0	    394	    18a	zephyr/subsys/net/lib/mqtt/CMakeFiles/subsys__net__lib__mqtt.dir/mqtt_transport_socket_tcp.c.obj
+   2372	      0	      0	   2372	    944	zephyr/subsys/net/lib/mqtt/CMakeFiles/subsys__net__lib__mqtt.dir/mqtt_decoder.c.obj
+    120	      0	      0	    120	     78	zephyr/subsys/net/lib/mqtt/CMakeFiles/subsys__net__lib__mqtt.dir/mqtt_transport.c.obj
+   2824	      0	      0	   2824	    b08	zephyr/subsys/net/lib/mqtt/CMakeFiles/subsys__net__lib__mqtt.dir/mqtt_encoder.c.obj
+   1477	    124	   6219	   7820	   1e8c	CMakeFiles/app.dir/src/main.c.obj
+   9657	    124	   6219	  16000	   3e80	(TOTALS)
+--- malloc or free called by the MQTT library or the application
+none

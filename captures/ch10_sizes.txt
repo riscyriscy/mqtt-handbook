@@ -1,0 +1,20 @@
+encoding                            payload  PUBLISH  (topic 'dev/d1/telemetry', QoS 0, MQTT 3.1.1)
+JSON with indentation                    75       95
+JSON, compact                            54       74
+JSON, one-letter keys                    50       70
+CBOR, full keys                          43       63
+CBOR, one-letter keys                    39       59
+CBOR, an array                           17       37
+Protocol Buffers (protoc 3.21)           18       38
+Fixed record, big endian, 9 bytes         9       29
+
+protoc --decode of the Protocol Buffers bytes: id: "d1" ts: 1767225600 t_centi: 2150 h: 40 bat_mv: 3710
+Protocol Buffers bytes: 0a 02 64 31 10 80 f2 d6 ca 06 18 cc 21 20 28 28 fe 1c
+CBOR array bytes:       85 62 64 31 1a 69 55 b9 00 19 08 66 18 28 19 0e 7e
+fixed record bytes:     69 55 b9 00 08 66 28 0e 7e
+
+The cost of the topic name, for a 9 byte payload at QoS 0
+  a/1                                                        topic   3 bytes, PUBLISH  16 bytes
+  dev/d1/t                                                   topic   8 bytes, PUBLISH  21 bytes
+  dev/d1/telemetry                                           topic  16 bytes, PUBLISH  29 bytes
+  sites/plant-4/line-2/oven-7/zone-3/temperature/celsius     topic  54 bytes, PUBLISH  67 bytes

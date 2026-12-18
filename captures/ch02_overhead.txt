@@ -1,0 +1,10 @@
+one QoS 0 PUBLISH of 11 bytes on a connection that is already open (Linux loopback, TCP timestamps on)
+dir  flags  IP length  TCP header  MQTT bytes
+C>B  PA            63          32          11
+B>C  A             52          32           0
+2 IP packets, 115 bytes at the IP level for 11 bytes of MQTT
+
+TLS version TLSv1.3, cipher TLS_AES_256_GCM_SHA384
+records sent by the client after the connection was open (type 23 is application data):
+  type 23, length field 28, bytes on the wire 33
+the PUBLISH of 11 bytes became 33 bytes: 5 header + 11 + 1 inner type + 16 tag = 33

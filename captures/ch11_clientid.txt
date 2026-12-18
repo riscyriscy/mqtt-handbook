@@ -1,0 +1,8 @@
+two d1agent processes, both with client identifier d1, running 10 s against one broker
+  connections accepted for d1: 7
+  'already connected, closing old connection' lines: 6
+  the first two of those lines:
+    Client d1 already connected, closing old connection.
+    Client d1 already connected, closing old connection.
+  session takeover happened every 1.7 s on average, and each side lost its subscription state:
+  (both agents use a clean start, so every takeover is a new session)

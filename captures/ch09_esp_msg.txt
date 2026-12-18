@@ -1,0 +1,25 @@
+CONNECT d1 keepalive 60 clean: 16 bytes: 10 0e 00 04 4d 51 54 54 04 02 00 3c 00 02 64 31
+CONNECT with will, persistent: 40 bytes: 10 26 00 04 4d 51 54 54 04 2c 00 3c 00 02 64 31 00 0d 64 65 76 2f 64 31 2f 73 74 61 74 75 73 00 07 6f 66 66 6c 69 6e 65
+PUBLISH QoS 0 t/a 21.5: 11 bytes: 30 09 00 03 74 2f 61 32 31 2e 35
+PUBLISH QoS 1 retain t/a 21.5 id 7: 13 bytes: 33 0b 00 03 74 2f 61 00 07 32 31 2e 35
+SUBSCRIBE dev/d1/cmd QoS 1 id 1: 17 bytes: 82 0f 00 01 00 0a 64 65 76 2f 64 31 2f 63 6d 64 01
+PUBACK id 7: 4 bytes: 40 02 00 07
+PINGREQ: 2 bytes: c0 00
+DISCONNECT: 2 bytes: e0 00
+
+== The same packets built by mqttlab, which follows the specification
+CONNECT d1 keepalive 60 clean: identical
+CONNECT with will, persistent: identical
+PUBLISH QoS 0 t/a 21.5: identical
+PUBLISH QoS 1 retain t/a 21.5 id 7: identical
+SUBSCRIBE dev/d1/cmd QoS 1 id 1: identical
+PUBACK id 7: identical
+PINGREQ: identical
+DISCONNECT: identical
+
+== The ESP-MQTT packets sent to a real broker
+  CONNACK flags=0000 len=2 session_present=0 code=0x00
+  SUBACK flags=0000 len=3 id=1 granted=0x01
+  PUBLISH flags=0010 len=19 topic='dev/d1/cmd' qos=1 retain=0 dup=0 id=1 payload=b'hello'
+  PUBACK flags=0000 len=2 id=3
+  PINGRESP flags=0000 len=0

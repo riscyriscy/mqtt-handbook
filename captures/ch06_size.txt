@@ -1,0 +1,35 @@
+--- arm-none-eabi-size -B -t m4/*.o
+   text	   data	    bss	    dec	    hex	filename
+    562	      0	      0	    562	    232	m4/MQTTConnectClient.o
+    218	      0	      0	    218	     da	m4/MQTTDeserializePublish.o
+    830	      0	      4	    834	    342	m4/MQTTPacket.o
+    312	      0	      0	    312	    138	m4/MQTTSerializePublish.o
+    290	      0	      0	    290	    122	m4/MQTTSubscribeClient.o
+    206	      0	      0	    206	     ce	m4/MQTTUnsubscribeClient.o
+    956	      0	    272	   1228	    4cc	m4/d1_client.o
+   3374	      0	    276	   3650	    e42	(TOTALS)
+--- stack use per function (bytes, from -fstack-usage)
+176	mqtt_start	static
+96	mqtt_poll	static
+72	handle	static
+48	MQTTSerialize_publish	static
+40	MQTTSerialize_unsubscribe	static
+40	MQTTSerialize_subscribe	static
+32	writeMQTTString	static
+32	MQTTSerialize_publishLength	static
+32	MQTTSerialize_connect	static
+32	MQTTPacket_readnb	static
+32	MQTTPacket_read	static
+32	MQTTPacket_decode	static
+--- undefined symbols in the linked set
+         U memcpy
+         U net_readable
+         U net_recv
+         U net_send
+         U now_ms
+         U on_command
+         U read_sensor
+         U strlen
+         U strncmp
+--- references to malloc, calloc, realloc, free
+none

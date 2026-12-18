@@ -1,0 +1,6 @@
+600 messages at QoS 1 to dev/+/data, about 300 per second; worker w0 is killed halfway through the run
+  worker acknowledgement delay, then messages received per worker and the group totals
+    0 ms   w0 100  w1 250  w2 249   distinct 599   duplicates 0   lost   1   first lost 0300
+    5 ms   w0 100  w1 250  w2 249   distinct 599   duplicates 0   lost   1   first lost 0300
+   20 ms   w0  48  w1 250  w2 249   distinct 547   duplicates 0   lost  53   first lost 0144
+   50 ms   w0  20  w1 250  w2 249   distinct 519   duplicates 0   lost  81   first lost 0060

@@ -1,0 +1,20 @@
+== Round trip of a request, 100 requests, one after another, for three builds of the agent, two request QoS levels and two broker settings
+  TCP_NODELAY off, request QoS 1, reply QoS 1          median  87.94 ms, 99th percentile  91.97 ms
+  TCP_NODELAY on, request QoS 1, reply QoS 1           median  43.93 ms, 99th percentile  47.89 ms
+  TCP_NODELAY on, request QoS 1, reply QoS 0           median  44.01 ms, 99th percentile  48.07 ms
+  TCP_NODELAY on, request QoS 0, reply QoS 1           median  43.94 ms, 99th percentile  47.96 ms
+  TCP_NODELAY on, request QoS 0, reply QoS 0           median   0.08 ms, 99th percentile   0.38 ms
+  as the second line, broker with set_tcp_nodelay true median   0.09 ms, 99th percentile   0.59 ms
+  TCP_NODELAY off, broker with set_tcp_nodelay true    median  43.95 ms, 99th percentile  47.94 ms
+
+== 200 requests with the default build (TCP_NODELAY on, reply QoS 1), one at a time: PUBLISH with Response Topic and Correlation Data, wait for the reply
+  replies 200 of 200, correlation mismatches 0
+  round trip: median 43.91 ms, 99th percentile 47.85 ms, worst 47.92 ms
+
+== The reply is lost if the requester is not yet subscribed to the response topic
+  packets after subscribing late: ['PUBACK', 'SUBACK']
+
+== What the PUBACK tells the operator (MQTT 5 reason code)
+  device connected:                     PUBACK flags=0000 len=2 id=1
+  device gone, session kept (expiry 300 s): PUBACK flags=0000 len=2 id=2
+  a device that has no session:         PUBACK flags=0000 len=3 id=3 reason=0x10

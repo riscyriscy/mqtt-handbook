@@ -1,0 +1,12 @@
+$ D1_SOURCE=d1_client_naive.c python3 -m pytest -v --no-header -k "waiting or oversize"
+examples/ch15_testing/test_d1_host.py::test_command_waiting_in_the_session_does_not_block_the_start FAILED
+examples/ch15_testing/test_d1_host.py::test_oversize_command_is_dropped_and_the_link_stays FAILED
+E       AssertionError: assert False
+E        +  where False = wait_for_all('cmd led=on', 'connected')
+E        +    where wait_for_all = <conftest.Client object at 0x7f7186a47b10>.wait_for_all
+E       AssertionError: assert False
+E        +  where False = wait_for('cmd led=off')
+E        +    where wait_for = <conftest.Client object at 0x7f7186afc050>.wait_for
+FAILED examples/ch15_testing/test_d1_host.py::test_command_waiting_in_the_session_does_not_block_the_start
+FAILED examples/ch15_testing/test_d1_host.py::test_oversize_command_is_dropped_and_the_link_stays
+======================= 2 failed, 6 deselected in 17.49s =======================

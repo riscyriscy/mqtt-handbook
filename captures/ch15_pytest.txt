@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+collecting ... collected 8 items
+
+examples/ch15_testing/test_d1_host.py::test_announces_online PASSED      [ 12%]
+examples/ch15_testing/test_d1_host.py::test_telemetry_arrives_once_a_second PASSED [ 25%]
+examples/ch15_testing/test_d1_host.py::test_command_reaches_the_client PASSED [ 37%]
+examples/ch15_testing/test_d1_host.py::test_will_is_retained_after_kill PASSED [ 50%]
+examples/ch15_testing/test_d1_host.py::test_reconnects_after_broker_restart PASSED [ 62%]
+examples/ch15_testing/test_d1_host.py::test_refused_connection_is_retried PASSED [ 75%]
+examples/ch15_testing/test_d1_host.py::test_command_waiting_in_the_session_does_not_block_the_start PASSED [ 87%]
+examples/ch15_testing/test_d1_host.py::test_oversize_command_is_dropped_and_the_link_stays PASSED [100%]
+
+============================== 8 passed in 8.89s ===============================

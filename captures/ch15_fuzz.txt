@@ -1,0 +1,18 @@
+== fuzz_d1, 60 s
+#107	INITED cov: 72 ft: 328 corp: 57/1373b exec/s: 0 rss: 35Mb
+#18021101	DONE   cov: 86 ft: 405 corp: 74/2778b lim: 300 exec/s: 295427 rss: 488Mb
+Done 18021101 runs in 61 second(s)
+stat::number_of_executed_units: 18021101
+stat::average_exec_per_sec:     295427
+stat::new_units_added:          202
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              488
+== fuzz_exact, 60 s
+#3	INITED cov: 21 ft: 26 corp: 2/3b exec/s: 0 rss: 32Mb
+#33612892	DONE   cov: 64 ft: 116 corp: 42/741b lim: 300 exec/s: 551031 rss: 594Mb
+Done 33612892 runs in 61 second(s)
+stat::number_of_executed_units: 33612892
+stat::average_exec_per_sec:     551031
+stat::new_units_added:          145
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              594

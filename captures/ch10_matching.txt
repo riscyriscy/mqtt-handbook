@@ -1,0 +1,20 @@
+filter               topic                  delivered
+dev/+/temp           dev/d1/temp            yes
+dev/+/temp           dev/d1/x/temp          no
+dev/+/temp           dev//temp              yes
+dev/#                dev                    yes
+dev/#                dev/d1/temp            yes
+dev/#                dev/                   yes
+#                    dev/d1/temp            yes
+#                    $SYS/broker/uptime     no (waited 1.6 s for the broker's own $SYS publish)
++/broker/uptime      $SYS/broker/uptime     no (waited 1.6 s for the broker's own $SYS publish)
+$SYS/#               $SYS/broker/uptime     yes (waited 1.6 s for the broker's own $SYS publish)
+dev/d1               Dev/d1                 no
+/dev/d1              dev/d1                 no
+dev/d1/              dev/d1                 no
+dev/d1+              dev/d12                the broker closed the connection at the SUBSCRIBE (invalid filter)
+
+A PUBLISH whose topic contains a wildcard, with a subscriber on #:
+  dev/d1/temp    delivered: yes  the publisher's connection: open
+  dev/+/temp     delivered: no   the publisher's connection: open
+  dev/#          delivered: no   the publisher's connection: open

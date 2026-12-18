@@ -1,0 +1,23 @@
+A command is sent while the device is away. Then the device connects three times.
+
+1. QoS 1, not retained, persistent session (clean session off)
+  visit 1: ['reboot']
+  visit 2: []
+  visit 3: []
+
+2. QoS 1, retained, device connects with a clean session each time
+  visit 1: ['reboot']
+  visit 2: ['reboot']
+  visit 3: ['reboot']
+
+3. QoS 1, not retained, persistent session, Message Expiry Interval 2 s, device returns after 3 s (MQTT 5)
+  visit 1 after 3 s: []
+
+4. QoS 0, not retained
+  visit 1: []
+
+A command that carries an identifier, executed at most once
+  visit 1: '41:reboot' executed
+  visit 2: '41:reboot' ignored (already done)
+  visit 3: '41:reboot' ignored (already done)
+  executed in total: ['41:reboot']

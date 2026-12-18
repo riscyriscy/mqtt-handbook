@@ -1,0 +1,10 @@
+packets on the connection of the requester, time in ms from the first request (C>B: requester to broker)
+    0.0 ms  C>B  PUBLISH QoS 1
+    0.1 ms  B>C  PUBACK
+   42.5 ms  B>C  PUBLISH QoS 0
+   42.7 ms  C>B  PUBLISH QoS 1
+   42.9 ms  B>C  PUBACK
+   86.5 ms  B>C  PUBLISH QoS 0
+   86.8 ms  C>B  PUBLISH QoS 1
+   87.0 ms  B>C  PUBACK
+  134.5 ms  B>C  PUBLISH QoS 0

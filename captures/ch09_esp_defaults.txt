@@ -1,0 +1,22 @@
+esp-mqtt version: 1.2.0
+--- lib/include/mqtt_config.h
+#define MQTT_RECON_DEFAULT_MS       (10*1000)
+#define MQTT_KEEPALIVE_TICK         (120)
+#define MQTT_NETWORK_TIMEOUT_MS     (10000)
+#define MQTT_DEFAULT_RETRANSMIT_TIMEOUT_MS 1000
+--- Kconfig defaults
+MQTT_PROTOCOL_311 = y
+MQTT_PROTOCOL_5 = n
+MQTT_BUFFER_SIZE = 1024
+MQTT_TASK_STACK_SIZE = 6144
+MQTT_TASK_PRIORITY = 5
+MQTT_POLL_READ_TIMEOUT_MS = 1000
+MQTT_EVENT_QUEUE_SIZE = 1
+MQTT_SKIP_PUBLISH_IF_DISCONNECTED = n
+MQTT_OUTBOX_EXPIRED_TIMEOUT_MS = 30000
+--- sizes of the sources (lines)
+  3347 mqtt_client.c
+   895 mqtt5_client.c
+   809 lib/mqtt_msg/mqtt_msg.c
+   232 lib/mqtt_outbox.c
+  5283 total

@@ -1,0 +1,45 @@
+topic namespace: spBv1.0/<group_id>/<message_type>/<edge_node_id>[/<device_id>]
+will topic for the node: spBv1.0/Plant1/NDEATH/node1, payload 27 bytes: 08 80 d0 ea b6 b7 33 12 12 0a 05 62 64 53 65 71 18 80 d0 ea b6 b7 33 20 08 58 03
+NBIRTH payload: 120 bytes with 4 metrics; NDATA with one metric: 42 bytes (the same in JSON: 129 bytes)
+
+the SCADA side subscribes to spBv1.0/# and sees:
+  len=149 topic='spBv1.0/Plant1/NBIRTH/node1' qos=0 retain=0 dup=0
+  len=70 topic='spBv1.0/Plant1/NDATA/node1' qos=0 retain=0 dup=0
+  after the node's socket is closed without a DISCONNECT: PUBLISH flags=0010 len=58 topic='spBv1.0/Plant1/NDEATH/node1' qos=1 retain=0 dup=0 id=1
+
+decoded NDEATH payload (protoc --decode):
+  timestamp: 1767225600000
+  metrics {
+    name: "bdSeq"
+    timestamp: 1767225600000
+    datatype: 8
+    long_value: 3
+  }
+
+decoded NBIRTH payload:
+  timestamp: 1767225600000
+  metrics {
+    name: "bdSeq"
+    timestamp: 1767225600000
+    datatype: 8
+    long_value: 3
+  }
+  metrics {
+    name: "Node Control/Rebirth"
+    timestamp: 1767225600000
+    datatype: 11
+    boolean_value: false
+  }
+  metrics {
+    name: "Temperature"
+    timestamp: 1767225600000
+    datatype: 10
+    double_value: 21.5
+  }
+  metrics {
+    name: "Humidity"
+    timestamp: 1767225600000
+    datatype: 5
+    int_value: 40
+  }
+  seq: 0

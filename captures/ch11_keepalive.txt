@@ -1,0 +1,16 @@
+one PINGREQ and its PINGRESP over TCP (Linux loopback, TCP timestamps on)
+dir  flags  IP length  MQTT bytes
+C>B  PA            54           2
+B>C  PA            54           2
+C>B  A             52           0
+3 IP packets, 160 bytes at the IP level
+
+the same exchange over TLS 1.3: client sent 24 bytes, broker sent 24 bytes in TLS records (TCP headers not counted)
+
+bytes per day spent on keepalive alone, from the measured sizes: TCP 160 bytes per exchange at the IP level, TLS records 48 bytes per exchange
+ keepalive  exchanges/day  TCP KB/day  TLS record KB/day
+       15s           5760         922                276
+       30s           2880         461                138
+       60s           1440         230                 69
+      300s            288          46                 14
+     1200s             72          12                  3

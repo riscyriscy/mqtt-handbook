@@ -1,0 +1,4 @@
+MQTTPacket_read on a stream that holds only the byte 0x90 (SUBACK):
+  get_bytes(1): returns 1
+  get_bytes(1): stream ended, returns -1
+returns 9 (SUBACK is 9); buffer starts 90 00

@@ -1,0 +1,101 @@
+
+== Versions
+$ mosquitto -h | head -1
+mosquitto version 2.0.18
+$ mosquitto_pub --help | head -1
+mosquitto_pub is a simple mqtt client that will publish a message on a single topic and exit.
+
+== A broker that listens on one port, anonymous
+--- mosquitto.conf
+user root
+listener 52581 127.0.0.1
+allow_anonymous true
+log_dest file $DIR/mosquitto.log
+log_type all
+log_timestamp false
+---
+$ mosquitto_pub -p $PORT -t dev/d1/temp -m 21.5
+$ mosquitto_pub -p $PORT -t dev/d2/temp -m 19.0
+mosquitto_sub printed:
+dev/d1/temp 21.5
+dev/d2/temp 19.0
+
+== Users and an access list
+$ mosquitto_passwd -b $DIR/passwd d1 secret1
+$ mosquitto_passwd -b $DIR/passwd d2 secret2
+$ mosquitto_passwd -b $DIR/passwd ops opspw
+$ sed -E 's/(\$7\$[0-9]+\$[^$]{6})[^ ]*/\1.../' $DIR/passwd
+d1:$7$101$VlrU3T...
+d2:$7$101$wj6P/3...
+ops:$7$101$l1F4El...
+--- acl
+pattern readwrite dev/%u/#
+user ops
+topic read dev/#
+topic write cmd/#
+---
+$ mosquitto_pub -p $PORT -t dev/d1/temp -m 1
+Connection error: Connection Refused: not authorised.
+Error: The connection was refused.
+$ mosquitto_pub -p $PORT -u d1 -P wrong -t dev/d1/temp -m 1
+Connection error: Connection Refused: not authorised.
+Error: The connection was refused.
+$ mosquitto_pub -p $PORT -V mqttv5 -u d1 -P wrong -t dev/d1/temp -m 1
+Connection error: Not authorized
+Error: A network protocol error occurred when communicating with the broker.
+$ mosquitto_pub -p $PORT -u d1 -P secret1 -t dev/d1/temp -m 21.5
+$ mosquitto_pub -p $PORT -u d1 -P secret1 -t dev/d2/temp -m 99
+ops subscriber printed:
+dev/d1/temp 21.5
+broker log lines about the denied PUBLISH and the failed logins:
+  Client auto-53FD4628-66D1-B443-4F27-AB87EA0CD38F disconnected, not authorised.
+  Client auto-FFABC4CD-7906-F77F-DAC4-AAB1A64C029E disconnected, not authorised.
+  Client auto-0DE05885-DF40-9DFC-959F-E13010B71876 disconnected, not authorised.
+  Denied PUBLISH from auto-8694E793-5465-844D-3460-1C17287169A6 (d0, q0, r0, m0, 'dev/d2/temp', ... (2 bytes))
+
+== Persistence: what survives a restart
+  clean stop (SIGTERM): retained message after restart: state-on; queued QoS 1 message for the offline session: queued
+  kill -9 right after the publish: retained message after restart: (none); queued QoS 1 message for the offline session: (none)
+  kill -9 after autosave: retained message after restart: state-on; queued QoS 1 message for the offline session: queued
+
+== The $SYS topics
+$ mosquitto_sub -p $PORT -t '$SYS/broker/version' -t '$SYS/broker/clients/connected' -t '$SYS/broker/clients/total' -t '$SYS/broker/messages/received' -t '$SYS/broker/messages/sent' -t '$SYS/broker/subscriptions/count' -t '$SYS/broker/bytes/received' -t '$SYS/broker/bytes/sent' -v -C 8 -W 3 2>&1
+$SYS/broker/version mosquitto version 2.0.18
+$SYS/broker/clients/connected 1
+$SYS/broker/clients/total 1
+$SYS/broker/messages/received 17
+$SYS/broker/messages/sent 12
+$SYS/broker/subscriptions/count 1
+$SYS/broker/bytes/received 169
+$SYS/broker/bytes/sent 84
+
+== A bridge: two brokers, one connection between them
+site broker log:
+  Bridge local.vm.to-cloud doing local SUBSCRIBE on topic dev/#
+  Connecting bridge (step 1) to-cloud (127.0.0.1:CLOUDPORT)
+  Connecting bridge (step 2) to-cloud (127.0.0.1:CLOUDPORT)
+  Bridge vm.to-cloud sending CONNECT
+  Received CONNACK on connection local.vm.to-cloud.
+  Bridge local.vm.to-cloud sending UNSUBSCRIBE (Mid: 2, Topic: dev/#)
+  Bridge local.vm.to-cloud sending SUBSCRIBE (Mid: 3, Topic: cmd/#, QoS: 1, Options: 0x00)
+  Received PUBACK from local.vm.to-cloud (Mid: 1, RC:0)
+  Received UNSUBACK from local.vm.to-cloud
+  Received SUBACK from local.vm.to-cloud
+subscriber at the cloud broker (dev/# out): dev/d1/temp 21.5 | dev/cloudside/temp 99
+subscriber at the site broker (cmd/# in):  cmd/d1/reboot now
+subscriber at the site broker (dev/#, all local):  dev/d1/temp 21.5
+
+== What the broker logs about a client that stops answering
+  New client connected from 127.0.0.1:37844 as quiet (p2, c1, k2).
+  Sending CONNACK to quiet (0, 0)
+  Client quiet has exceeded timeout, disconnecting.
+
+== Connection limits
+  client 0: CONNACK flags=0000 len=2 session_present=0 code=0x00
+  client 1: CONNACK flags=0000 len=2 session_present=0 code=0x00
+  client 2: CONNACK flags=0000 len=2 session_present=0 code=0x00
+  client 3: connection closed by the broker, no CONNACK
+  v5 client asking keepalive 300, max_keepalive 30: CONNACK flags=0000 len=12 session_present=0 code=0x00 props=[Server Keep Alive = 30; Topic Alias Maximum = 10; Receive Maximum = 20]
+  after a 200 byte payload with message_size_limit 100: connection open
+  log: Dropped too large PUBLISH from k (d0, q0, r0, m0, 'big', ... (200 bytes))
+rc=0

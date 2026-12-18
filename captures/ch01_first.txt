@@ -1,0 +1,17 @@
+$ mosquitto_sub -t 'dev/+/telemetry' -v        # A
+$ mosquitto_sub -t 'dev/d1/cmd' -v        # B
+$ mosquitto_pub -t dev/d1/telemetry -m 21.5
+$ mosquitto_pub -t dev/d2/telemetry -m 19.0
+$ mosquitto_pub -t dev/d3/debug -m nobody-listens
+$ mosquitto_pub -t dev/d1/status -m online -r
+$ mosquitto_sub -t 'dev/+/status' -v        # C, subscribed after the retained status was published
+
+subscriber A received:
+  dev/d1/telemetry 21.5
+  dev/d2/telemetry 19.0
+
+subscriber B received:
+  (nothing)
+
+subscriber C, subscribed after the retained status was published received:
+  dev/d1/status online

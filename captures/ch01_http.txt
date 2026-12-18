@@ -1,0 +1,9 @@
+HTTP/1.1, one reading in a POST on an open connection (minimal headers, 32 character bearer token)
+  request  227 bytes: 177 of headers and 50 of JSON body
+  response 120 bytes: HTTP/1.1 204 No Content
+  total    347 bytes
+MQTT 3.1.1, the same reading in a QoS 1 PUBLISH on an open connection
+  PUBLISH  72 bytes: 22 of header and topic and 50 of JSON body
+  PUBACK   4 bytes
+  total    76 bytes
+the HTTP exchange carries 4.6 times the bytes of the MQTT exchange

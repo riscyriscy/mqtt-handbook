@@ -1,0 +1,9 @@
+ devices  broker RSS MB  KB per device
+       0            7.3               
+    1000            8.4            1.0
+    2500            9.9            1.0
+    5000           12.4            1.0
+   10000           17.5            1.0
+
+with 10000 devices each publishing once a second: 9997 publishes per second received by the broker, 9998 per second delivered to one subscriber on dev/+/t
+broker CPU: 13 percent of one core, 13 microseconds of CPU per publish

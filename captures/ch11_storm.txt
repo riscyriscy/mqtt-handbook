@@ -1,0 +1,8 @@
+fixed                      clients 3000  first connect of all  0.4 s  broker back at 2.0 s  all 3000 connected at   3.3 s
+                           attempts 6000 (failed 3000), busiest half second  1.0 s to  1.5 s: 3000 attempts
+                           CONNECT to CONNACK: median   244 ms, 99th percentile    347 ms, worst   1009 ms
+                           attempts per half second, succeeded/failed: 1.0s:0/3000 2.0s:3000/0
+backoff                    clients 3000  first connect of all  1.2 s  broker back at 2.0 s  all 3000 connected at  24.5 s
+                           attempts 8658 (failed 5658), busiest half second  0.5 s to  1.0 s: 2058 attempts
+                           CONNECT to CONNACK: median     0 ms, 99th percentile      3 ms, worst     21 ms
+                           attempts per half second, succeeded/failed: 0.0s:0/1613 0.5s:0/2058 1.0s:0/972 1.5s:5/1013 2.0s:899/2 2.5s:496/0 3.0s:291/0 3.5s:322/0 4.0s:293/0 4.5s:238/0 5.0s:179/0 5.5s:70/0 6.0s:31/0 6.5s:24/0

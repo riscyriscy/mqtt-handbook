@@ -1,0 +1,25 @@
+== fault 1: a PUBLISH of QoS 1 with an empty topic and no packet identifier, in the client without the length test
+ERROR: libFuzzer: deadly signal
+    #4 on_command fuzz_d1.c:23:27
+    #5 handle d1_client_noguard.c:60:9
+    #6 mqtt_poll d1_client_noguard.c:134:12
+    #7 LLVMFuzzerTestOneInput fuzz_d1.c:30:31
+
+== the same input in the client of Chapter 6
+the input runs without an error
+
+== fault 2: a SUBACK that holds 7 granted values when the caller has room for 4
+ERROR: AddressSanitizer: stack-buffer-overflow
+    #0 MQTTDeserialize_suback MQTTSubscribeClient.c:132:27
+    #1 LLVMFuzzerTestOneInput fuzz_exact.c:52:63
+    #0 LLVMFuzzerTestOneInput fuzz_exact.c:34
+SUMMARY: AddressSanitizer: stack-buffer-overflow MQTTSubscribeClient.c:132:27 in MQTTDeserialize_suback
+
+== fault 3: a PUBLISH whose remaining length is 2
+ERROR: AddressSanitizer: heap-buffer-overflow
+    #0 readInt MQTTPacket.c:128:17
+    #1 MQTTDeserialize_publish MQTTDeserializePublish.c:65:15
+    #2 LLVMFuzzerTestOneInput fuzz_exact.c:46:13
+    #0 malloc
+    #1 LLVMFuzzerTestOneInput fuzz_exact.c:40:18
+SUMMARY: AddressSanitizer: heap-buffer-overflow MQTTPacket.c:128:17 in readInt

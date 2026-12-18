@@ -1,0 +1,23 @@
+--- arm-none-eabi-size -B -t m4/*.o
+   text	   data	    bss	    dec	    hex	filename
+  10702	      0	      0	  10702	   29ce	m4/core_mqtt.o
+   1276	      0	      0	   1276	    4fc	m4/core_mqtt_prop_deserializer.o
+   1549	      0	      0	   1549	    60d	m4/core_mqtt_prop_serializer.o
+   9111	      0	      0	   9111	   2397	m4/core_mqtt_serializer.o
+   1559	      0	      0	   1559	    617	m4/core_mqtt_serializer_private.o
+   1729	      0	      0	   1729	    6c1	m4/core_mqtt_state.o
+   1647	      0	   1617	   3264	    cc0	m4/mqtt_task.o
+  27573	      0	   1617	  29190	   7206	(TOTALS)
+--- the largest stack frames (bytes)
+528	startSession
+288	MQTT_Connect
+184	mqttTask
+144	MQTT_Publish
+136	receiveSingleIteration
+136	MQTT_Subscribe
+120	MQTT_Unsubscribe
+104	sendPublishAcksWithProperty
+--- undefined symbols other than FreeRTOS, the transport and the C library string functions
+         U __assert_func
+--- references to malloc, calloc, realloc, free
+none

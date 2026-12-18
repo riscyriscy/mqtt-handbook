@@ -1,0 +1,16 @@
+$ mosquitto_sub -V mqttv311 -i s1 -t t/a -q 1 -k 5 -C 1  and  mosquitto_pub -V mqttv311 -i p1 -t t/a -m 21.5 -q 1
+dir  bytes
+C>B  10 0E 00 04 4D 51 54 54 04 02 00 05 00 02 73 31  CONNECT flags=0000 len=14 level=4 connect_flags=00000010 keepalive=5
+B>C  20 02 00 00                                    CONNACK flags=0000 len=2 session_present=0 code=0x00
+C>B  82 08 00 01 00 03 74 2F 61 01                  SUBSCRIBE flags=0010 len=8 id=1
+B>C  90 03 00 01 01                                 SUBACK flags=0000 len=3 id=1 granted=0x01
+C>B  C0 00                                          PINGREQ flags=0000 len=0
+B>C  D0 00                                          PINGRESP flags=0000 len=0
+C>B  10 0E 00 04 4D 51 54 54 04 02 00 3C 00 02 70 31  CONNECT flags=0000 len=14 level=4 connect_flags=00000010 keepalive=60
+B>C  20 02 00 00                                    CONNACK flags=0000 len=2 session_present=0 code=0x00
+C>B  32 0B 00 03 74 2F 61 00 01 32 31 2E 35         PUBLISH flags=0010 len=11 topic='t/a' qos=1 retain=0 dup=0 id=1 payload=b'21.5'
+B>C  32 0B 00 03 74 2F 61 00 01 32 31 2E 35         PUBLISH flags=0010 len=11 topic='t/a' qos=1 retain=0 dup=0 id=1 payload=b'21.5'
+B>C  40 02 00 01                                    PUBACK flags=0000 len=2 id=1
+C>B  40 02 00 01                                    PUBACK flags=0000 len=2 id=1
+C>B  E0 00                                          DISCONNECT flags=0000 len=0
+C>B  E0 00                                          DISCONNECT flags=0000 len=0

@@ -1,0 +1,46 @@
+== Start, publish, receive a command with a response topic
+    0.0 s  d1agent: connected
+    0.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=1 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    0.0 s  watch: PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'online'
+    1.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=3 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    2.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=4 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    2.5 s  watch: PUBLISH flags=0010 len=51 topic='dev/d1/cmd' qos=1 retain=0 dup=0 id=5 payload=b'{"op":"led","on":1}' props=[Response Topic = resp/ctrl; Correlation Data = 0x002a]
+    2.5 s  d1agent: cmd on dev/d1/cmd: {"op":"led","on":1}
+    2.5 s  watch: PUBLISH flags=0010 len=30 topic='resp/ctrl' qos=1 retain=0 dup=0 id=6 payload=b'{"ok":true}' props=[Correlation Data = 0x002a]
+    3.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=7 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+
+== Resident memory and size of the agent
+  VmRSS:     3932 kB, Threads: 2
+  22584 d1agent
+  112720 /usr/lib/x86_64-linux-gnu/libmosquitto.so.2.0.18
+
+== The broker stops for 4 s and comes back (SIGTERM, then start)
+  broker stopped at   3.5 s
+    3.6 s  d1agent: connection lost: The connection was lost.
+    4.0 s  d1agent: telemetry not sent: The client is not currently connected.
+    5.0 s  d1agent: telemetry not sent: The client is not currently connected.
+    6.0 s  d1agent: telemetry not sent: The client is not currently connected.
+    7.0 s  d1agent: telemetry not sent: The client is not currently connected.
+    8.0 s  d1agent: telemetry not sent: The client is not currently connected.
+    8.6 s  d1agent: connected
+    8.6 s  watch: PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=1 payload=b'online'
+
+== The agent is killed (kill -9): the will arrives after the will delay of 3 s
+  agent killed at  11.4 s
+   14.7 s  watch: PUBLISH flags=0010 len=25 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'offline'
+
+== The agent is stopped with SIGTERM: it says goodbye itself, no will
+  SIGTERM at  17.7 s, exit status 0
+   17.7 s  watch: PUBLISH flags=0010 len=25 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'offline'
+
+== Under valgrind: no leaks after a start, a command and a stop
+  HEAP SUMMARY:
+      in use at exit: 56 bytes in 1 blocks
+    total heap usage: 118 allocs, 117 frees, 32,041 bytes allocated
+  56 bytes in 1 blocks are still reachable in loss record 1 of 1
+     definitely lost: 0 bytes in 0 blocks
+     indirectly lost: 0 bytes in 0 blocks
+       possibly lost: 0 bytes in 0 blocks
+     still reachable: 56 bytes in 1 blocks
+  ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+  exit status 0

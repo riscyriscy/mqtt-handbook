@@ -1,0 +1,15 @@
+struct reading { u8 humidity; u32 ts; u16 battery_mv; i16 temp_centi; }: sizeof 12
+  humidity               offset  0
+  ts                     offset  4
+  battery_mv             offset  8
+  temp_centi             offset 10
+the same fields ordered largest first: sizeof 12
+the same struct, packed: sizeof 9
+
+bytes of struct reading, written field by field over a 0xAA background:
+  28 aa aa aa 00 b9 55 69 7e 0e 66 08
+bytes of struct reading, after memset to 0:
+  28 00 00 00 00 b9 55 69 7e 0e 66 08
+the record built field by field in big endian, 9 bytes:
+  69 55 b9 00 08 66 28 0e 7e
+this host stores a uint32 as: 00 b9 55 69

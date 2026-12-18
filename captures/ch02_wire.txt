@@ -1,0 +1,29 @@
+$ mosquitto_pub -V mqttv311 -i d1 -t t/a -m 21.5 -q 0 -k 60    (MQTT 3.1.1, client to broker)
+10 0E 00 04 4D 51 54 54 04 02 00 3C 00 02 64 31
+    CONNECT flags=0000 len=14 level=4 connect_flags=00000010 keepalive=60
+30 09 00 03 74 2F 61 32 31 2E 35
+    PUBLISH flags=0000 len=9 topic='t/a' qos=0 retain=0 dup=0 payload=b'21.5'
+E0 00
+    DISCONNECT flags=0000 len=0
+packets: 3, bytes: [16, 11, 2], total 29
+mqttlab.connect/publish/disconnect produce the same bytes: [True, True, True]
+
+$ mosquitto_pub -V mqttv5 -i d1 -t t/a -m 21.5 -q 0 -k 60    (MQTT 5, client to broker)
+10 12 00 04 4D 51 54 54 05 02 00 3C 03 21 00 14 00 02 64 31
+    CONNECT flags=0000 len=18 level=5 connect_flags=00000010 keepalive=60 props=[Receive Maximum = 20]
+30 0A 00 03 74 2F 61 00 32 31 2E 35
+    PUBLISH flags=0000 len=10 topic='t/a' qos=0 retain=0 dup=0 payload=b'21.5'
+E0 00
+    DISCONNECT flags=0000 len=0
+packets: 3, bytes: [20, 12, 2], total 34
+mqttlab.connect/publish/disconnect produce the same bytes: [True, True, True]
+
+remaining length, 1 to 4 bytes
+         0 -> 00
+       127 -> 7F
+       128 -> 80 01
+     16383 -> FF 7F
+     16384 -> 80 80 01
+   2097151 -> FF FF 7F
+   2097152 -> 80 80 80 01
+ 268435455 -> FF FF FF 7F

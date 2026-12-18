@@ -1,0 +1,50 @@
+
+== QoS 1: a PUBLISH that is never acknowledged is sent again with DUP
+  s1: SUBACK flags=0000 len=3 id=1 granted=0x01
+  p1: PUBACK flags=0000 len=2 id=7
+  s1 gets: PUBLISH flags=0010 len=11 topic='t/a' qos=1 retain=0 dup=0 id=1 payload=b'21.5'
+  s1 reconnects: CONNACK flags=0000 len=2 session_present=1 code=0x00
+  s1 gets: PUBLISH flags=1010 len=11 topic='t/a' qos=1 retain=0 dup=1 id=1 payload=b'21.5'
+
+== QoS 2: four packets for each hop
+  s2: SUBACK flags=0000 len=3 id=1 granted=0x02
+  p2: PUBREC flags=0000 len=2 id=9
+  p2: PUBCOMP flags=0000 len=2 id=9
+  s2 gets: PUBLISH flags=0100 len=11 topic='t/a' qos=2 retain=0 dup=0 id=1 payload=b'21.5'
+  s2 gets: PUBREL flags=0010 len=2 id=1
+
+== The delivered QoS is the lower of the two
+  s3: SUBACK flags=0000 len=3 id=1 granted=0x00
+  p3: PUBREC flags=0000 len=2 id=1
+  p3: PUBCOMP flags=0000 len=2 id=1
+  s3 gets: PUBLISH flags=0000 len=6 topic='t/a' qos=0 retain=0 dup=0 payload=b'x'
+
+== Persistent session: messages queue while the client is away
+  reconnect with clean_session=0: CONNACK flags=0000 len=2 session_present=1 code=0x00
+  gets: PUBLISH flags=0010 len=12 topic='cmd/d1' qos=1 retain=0 dup=0 id=1 payload=b'c0'
+  gets: PUBLISH flags=0010 len=12 topic='cmd/d1' qos=1 retain=0 dup=0 id=2 payload=b'c1'
+  gets: PUBLISH flags=0010 len=12 topic='cmd/d1' qos=1 retain=0 dup=0 id=3 payload=b'c2'
+  queued messages delivered: 3
+  reconnect with clean_session=1: CONNACK flags=0000 len=2 session_present=0 code=0x00
+  queued messages delivered: 0
+
+== The queue of a session is bounded: max_queued_messages 2
+  gets: PUBLISH flags=0010 len=12 topic='cmd/d1' qos=1 retain=0 dup=0 id=1 payload=b'c0'
+  gets: PUBLISH flags=0010 len=12 topic='cmd/d1' qos=1 retain=0 dup=0 id=2 payload=b'c1'
+  broker log: Outgoing messages are being dropped for client s5.
+
+== The in-flight window: max_inflight_messages
+  max_inflight_messages 20: the subscriber received 20 of 30 before it acknowledged any
+  max_inflight_messages 5: the subscriber received 5 of 30 before it acknowledged any
+
+== Retained messages
+  new subscriber: SUBACK flags=0000 len=3 id=1 granted=0x00
+  new subscriber: PUBLISH flags=0001 len=16 topic='dev/d1/state' qos=0 retain=1 dup=0 payload=b'on'
+  new subscriber: PUBLISH flags=0001 len=17 topic='dev/d2/state' qos=0 retain=1 dup=0 payload=b'off'
+  after clearing d1, subscribing to #: SUBACK flags=0000 len=3 id=1 granted=0x00
+  after clearing d1, subscribing to #: PUBLISH flags=0001 len=17 topic='dev/d2/state' qos=0 retain=1 dup=0 payload=b'off'
+
+== Last will: when it is published
+  socket closed: will received after 0.0 s: PUBLISH flags=0000 len=22 topic='dev/d1/status' qos=0 retain=0 dup=0 payload=b'offline'
+  DISCONNECT sent: no will within 6 s
+  silence (half-open link): will received after 5.6 s: PUBLISH flags=0000 len=22 topic='dev/d1/status' qos=0 retain=0 dup=0 payload=b'offline'
