@@ -1,0 +1,43 @@
+
+== A WebSocket listener with TLS
+TLS handshake with the broker: TLSv1.3, TLS_AES_256_GCM_SHA384
+upgrade answer: HTTP/1.1 101 Switching Protocols
+answer to the CONNECT: CONNACK flags=0000 len=2 session_present=0 code=0x00
+
+== A pre-shared key instead of a certificate
+the right key: Client d1 received CONNACK (0)
+a wrong key:
+  Error: Protocol error
+  OpenSSL Error[0]: error:0A0003FC:SSL routines::sslv3 alert bad record mac
+an unknown identity:
+  Error: Protocol error
+  OpenSSL Error[0]: error:0A00045B:SSL routines::reason(1115)
+
+TLS 1.2 with                client sent  broker sent  (handshake and CONNECT/CONNACK)
+a pre-shared key                    224          376
+a P-256 server certificate          321         1315
+
+== A revoked certificate
+$ openssl ca -revoke d1.crt
+Revoking Certificate 62BF57DAED3BDB5B9ACB2BCDBEDFA912007F86BF.
+Database updated
+$ openssl ca -gencrl -out crl.pem
+$ openssl crl -in crl.pem -noout -nextupdate -text
+Next Update: Jan 17 16:52:10 2027 GMT
+    Serial Number: (the serial of d1)
+$ mosquitto_pub -d -p $PORT --cafile ca.crt --cert d2.crt --key d2.key \
+    -i d2 -t dev/d2/temp -m 1
+Client d2 received CONNACK (0)
+$ mosquitto_pub -d -p $PORT --cafile ca.crt --cert d1.crt --key d1.key \
+    -i d1 -t dev/d1/temp -m 1
+Error: The connection was lost.
+OpenSSL Error[0]: error:0A000414:SSL routines::sslv3 alert certificate revoked
+broker log:
+  OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed
+  Client <unknown> disconnected: Protocol error.
+
+size of the CRL file, DER, by number of revoked certificates (serial numbers of 20 bytes)
+       1 revoked:     213 bytes
+     100 revoked:    4078 bytes
+    1000 revoked:   39177 bytes
+   10000 revoked:  390180 bytes
