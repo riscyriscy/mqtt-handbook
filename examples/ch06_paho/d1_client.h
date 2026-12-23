@@ -12,6 +12,8 @@ uint32_t now_ms(void);
 int      read_sensor(char *out, int n);          /* writes the payload, returns its length */
 void     on_command(const char *p, int n);       /* a command arrived on dev/d1/cmd */
 
+extern unsigned mqtt_dropped;  /* commands dropped because they did not fit: report this */
+
 int mqtt_start(void);  /* CONNECT, SUBSCRIBE, announce online. 0 on success, negative otherwise */
 int mqtt_poll(void);   /* call from the main loop. A negative return means: close the socket and reconnect */
 

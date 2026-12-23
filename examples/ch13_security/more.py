@@ -1,7 +1,9 @@
-"""Chapter 13, more: a WebSocket listener with TLS, a pre-shared key instead of a certificate, and a revoked certificate."""
+"""Chapter 13, more: a WebSocket listener with TLS, a pre-shared key instead of a certificate, revoked certificates and
+the provisioning of a device key."""
 import base64
 import os
 import re
+import signal
 import socket
 import ssl
 import subprocess
@@ -117,6 +119,69 @@ for l in b.log():
     if "certificate" in l.lower() or "protocol error" in l.lower():
         print("  " + l)
 b.close()
+
+section("A list that is past its Next Update")
+sh(f"{CA} -gencrl -crlsec 2 -out {d}/crl.pem 2>&1 | grep -v 'Using configuration'", show="openssl ca -gencrl -crlsec 2 -out crl.pem    # a list that lasts 2 s")
+time.sleep(4)
+port = m.free_port()
+b = m.Broker(extra=f"listener {port} 127.0.0.1\n{TLS}require_certificate true\ncrlfile {d}/crl.pem\n").start()
+sh(f"mosquitto_pub -d -p {port} --cafile {d}/ca.crt --cert {d}/d2.crt --key {d}/d2.key -i d2 -t dev/d2/temp -m 1 2>&1 | grep -E 'CONNACK|rror'",
+   show="mosquitto_pub -d -p $PORT --cafile ca.crt --cert d2.crt --key d2.key \\\n    -i d2 -t dev/d2/temp -m 1    # d2 is not on the list")
+b.close()
+
+section("Revoking a device that is connected")
+sh(f"{CA} -gencrl -out {d}/crl.pem 2>&1 | grep -v 'Using configuration'", show="openssl ca -gencrl -out crl.pem")
+port = m.free_port()
+b = m.Broker(extra=f"listener {port} 127.0.0.1\n{TLS}require_certificate true\ncrlfile {d}/crl.pem\n").start()
+
+
+def device_link():
+    ctx = ssl.create_default_context(cafile=f"{d}/ca.crt")
+    ctx.load_cert_chain(f"{d}/d2.crt", f"{d}/d2.key")
+    s = ctx.wrap_socket(socket.create_connection(("127.0.0.1", port), timeout=3), server_hostname="localhost")
+    s.sendall(m.connect("d2", 60))
+    return s, m.describe(s.recv(10))
+
+
+link, answer = device_link()
+print("d2 connects: " + answer)
+sh(f"{CA} -revoke {d}/d2.crt 2>&1 | grep -E 'Revoking|updated' | sed 's/Certificate .*/Certificate (the serial of d2)./'", show="openssl ca -revoke d2.crt")
+sh(f"{CA} -gencrl -out {d}/crl.pem 2>&1 | grep -v 'Using configuration'", show="openssl ca -gencrl -out crl.pem")
+print("$ kill -HUP <mosquitto>")
+b.proc.send_signal(signal.SIGHUP)
+time.sleep(1)
+
+
+def ping(s):
+    try:
+        s.sendall(m.pingreq())
+        back = s.recv(10)
+        return m.describe(back) if back else "the connection is closed"
+    except (OSError, ssl.SSLError) as e:
+        return f"{type(e).__name__}"
+
+
+print("the open connection sends a PINGREQ: " + ping(link))
+link.close()
+time.sleep(0.3)
+try:
+    again, answer = device_link()
+    print("d2 connects again: " + (answer or "no answer"))
+    again.close()
+except (OSError, ssl.SSLError) as e:
+    print("d2 connects again: " + str(getattr(e, "reason", e)))
+b.close()
+
+section("A key that never leaves the device")
+os.makedirs(f"{d}/dev3", exist_ok=True)
+sh(f"openssl ecparam -name prime256v1 -genkey -noout -out {d}/dev3/d3.key", show="openssl ecparam -name prime256v1 -genkey -noout -out d3.key      # on the device")
+sh(f"openssl req -new -key {d}/dev3/d3.key -subj /CN=d3 -out {d}/dev3/d3.csr", show="openssl req -new -key d3.key -subj /CN=d3 -out d3.csr               # on the device")
+with open(f"{d}/dev3/client.ext", "w") as f:
+    f.write("keyUsage=digitalSignature\nextendedKeyUsage=clientAuth\n")
+sh(f"openssl x509 -req -in {d}/dev3/d3.csr -CA {d}/ca.crt -CAkey {d}/ca.key -CAcreateserial -sha256 -days 3650 -extfile {d}/dev3/client.ext -out {d}/dev3/d3.crt 2>&1",
+   show="openssl x509 -req -in d3.csr -CA ca.crt -CAkey ca.key -CAcreateserial -sha256 \\\n    -days 3650 -extfile client.ext -out d3.crt                        # at the certificate authority")
+sh(f"openssl verify -purpose sslclient -CAfile {d}/ca.crt {d}/dev3/d3.crt | sed 's#.*/##'", show="openssl verify -purpose sslclient -CAfile ca.crt d3.crt")
+print(f"the request that left the device: {os.path.getsize(f'{d}/dev3/d3.csr')} bytes; it holds the public key and no private key")
 
 print("\nsize of the CRL file, DER, by number of revoked certificates (serial numbers of 20 bytes)")
 for n in (1, 100, 1000, 10000):

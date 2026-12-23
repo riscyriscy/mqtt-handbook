@@ -1,0 +1,21 @@
+the node subscribes to the STATE topic and its NCMD topic
+  node sees: spBv1.0/STATE/scada  41 bytes  retain=1
+  STATE payload: {"online":true,"timestamp":1767225600000}
+
+the node publishes NBIRTH, DBIRTH, DDATA, DDEATH
+  host sees: spBv1.0/Plant1/NBIRTH/node1  64 bytes  retain=0
+  host sees: spBv1.0/Plant1/DBIRTH/node1/sensor7  65 bytes  retain=0
+  host sees: spBv1.0/Plant1/DDATA/node1/sensor7  42 bytes  retain=0
+  host sees: spBv1.0/Plant1/DDEATH/node1/sensor7  9 bytes  retain=0
+
+the host sends NCMD with Node Control/Rebirth true
+  node sees: spBv1.0/Plant1/NCMD/node1  42 bytes  retain=0
+  decoded: timestamp: 1767225630000 metrics {  name: "Node Control/Rebirth"  timestamp: 1767225630000  datatype: 11  boolean_value: true }
+the node answers with NBIRTH and DBIRTH again
+  host sees: spBv1.0/Plant1/NCMD/node1  42 bytes  retain=0
+  host sees: spBv1.0/Plant1/NBIRTH/node1  64 bytes  retain=0
+  host sees: spBv1.0/Plant1/DBIRTH/node1/sensor7  65 bytes  retain=0
+
+the host's socket closes without a DISCONNECT
+  node sees: spBv1.0/STATE/scada  42 bytes  retain=0
+  STATE payload: {"online":false,"timestamp":1767225600000}

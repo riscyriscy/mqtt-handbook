@@ -1,0 +1,13 @@
+memory of the broker
+ retained  RSS before MB  RSS after MB  bytes each
+    10000            7.3          19.7        1300
+   100000            7.4         124.2        1224
+   500000            7.3         589.5        1221
+
+a new subscriber to plant/# at QoS 0, 100000 retained messages
+  default queue limits: received 44554 of 100000, the last after 0.38 s
+  queue_qos0_messages true, max_queued_messages 0: received 100000 of 100000, the last after 0.87 s
+
+restart of a broker with persistence, 100000 retained messages
+  stop with SIGTERM: 0.16 s, mosquitto.db 20.0 MB; start until the port accepts: 0.25 s, RSS 132.8 MB
+  after the restart a subscriber to plant/# received 47218 of 100000

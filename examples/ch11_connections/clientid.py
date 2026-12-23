@@ -28,6 +28,6 @@ print(f"  'already connected, closing old connection' lines: {len(taken)}")
 print("  the first two of those lines:")
 for l in taken[:2]:
     print("    " + l)
-print(f"  session takeover happened every {10 / max(len(taken), 1):.1f} s on average, and each side lost its subscription state:")
-print("  (both agents use a clean start, so every takeover is a new session)")
+print(f"  session takeover happened every {10 / max(len(taken), 1):.1f} s on average")
+print("  both agents ask to keep the session, so each takeover resumes the session that the other one was using")
 b.close()

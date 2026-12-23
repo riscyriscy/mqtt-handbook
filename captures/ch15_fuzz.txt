@@ -1,18 +1,18 @@
 == fuzz_d1, 60 s
-#107	INITED cov: 72 ft: 328 corp: 57/1373b exec/s: 0 rss: 35Mb
-#18021101	DONE   cov: 86 ft: 405 corp: 74/2778b lim: 300 exec/s: 295427 rss: 488Mb
-Done 18021101 runs in 61 second(s)
-stat::number_of_executed_units: 18021101
-stat::average_exec_per_sec:     295427
-stat::new_units_added:          202
+#2	INITED cov: 21 ft: 22 corp: 1/1b exec/s: 0 rss: 32Mb
+#26439898	DONE   cov: 94 ft: 428 corp: 81/5881b lim: 300 exec/s: 433440 rss: 498Mb
+Done 26439898 runs in 61 second(s)
+stat::number_of_executed_units: 26439898
+stat::average_exec_per_sec:     433440
+stat::new_units_added:          321
 stat::slowest_unit_time_sec:    0
-stat::peak_rss_mb:              488
+stat::peak_rss_mb:              498
 == fuzz_exact, 60 s
-#3	INITED cov: 21 ft: 26 corp: 2/3b exec/s: 0 rss: 32Mb
-#33612892	DONE   cov: 64 ft: 116 corp: 42/741b lim: 300 exec/s: 551031 rss: 594Mb
-Done 33612892 runs in 61 second(s)
-stat::number_of_executed_units: 33612892
-stat::average_exec_per_sec:     551031
-stat::new_units_added:          145
+#2	INITED cov: 18 ft: 19 corp: 1/1b exec/s: 0 rss: 32Mb
+#45591757	DONE   cov: 64 ft: 116 corp: 41/772b lim: 300 exec/s: 747405 rss: 603Mb
+Done 45591757 runs in 61 second(s)
+stat::number_of_executed_units: 45591757
+stat::average_exec_per_sec:     747405
+stat::new_units_added:          128
 stat::slowest_unit_time_sec:    0
-stat::peak_rss_mb:              594
+stat::peak_rss_mb:              603

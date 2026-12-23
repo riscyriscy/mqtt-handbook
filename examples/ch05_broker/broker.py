@@ -69,7 +69,7 @@ sh(f"mosquitto_passwd -b {b.dir}/passwd d1 secret1")
 sh(f"mosquitto_passwd -b {b.dir}/passwd d2 secret2")
 sh(f"mosquitto_passwd -b {b.dir}/passwd ops opspw")
 sh(f"sed -E 's/(\\$7\\$[0-9]+\\$[^$]{{6}})[^ ]*/\\1.../' {b.dir}/passwd")
-b.write("acl", "pattern readwrite dev/%u/#\nuser ops\ntopic read dev/#\ntopic write cmd/#\n")
+b.write("acl", "pattern readwrite dev/%u/#\npattern write resp/#\nuser ops\ntopic read dev/#\ntopic read resp/#\ntopic write dev/+/cmd\ntopic write dev/+/cfg\n")
 print("--- acl")
 print(open(b.dir + "/acl").read().rstrip())
 print("---")
@@ -77,13 +77,18 @@ b.start()
 sh(f"mosquitto_pub -p {b.port} -t dev/d1/temp -m 1")
 sh(f"mosquitto_pub -p {b.port} -u d1 -P wrong -t dev/d1/temp -m 1")
 sh(f"mosquitto_pub -p {b.port} -V mqttv5 -u d1 -P wrong -t dev/d1/temp -m 1")
-sub = listen(f"-p {b.port} -u ops -P opspw -t 'dev/#' -v")
+sub = listen(f"-p {b.port} -u ops -P opspw -t 'dev/+/temp' -t 'resp/#' -v")
+dev = listen(f"-p {b.port} -u d1 -P secret1 -t dev/d1/cmd -v")
 time.sleep(0.4)
 sh(f"mosquitto_pub -p {b.port} -u d1 -P secret1 -t dev/d1/temp -m 21.5")
 sh(f"mosquitto_pub -p {b.port} -u d1 -P secret1 -t dev/d2/temp -m 99")
+sh(f"mosquitto_pub -p {b.port} -u ops -P opspw -t dev/d1/cmd -m led=on -q 1")
+sh(f"mosquitto_pub -p {b.port} -u d1 -P secret1 -t resp/ctrl -m ok -q 1")
 time.sleep(0.4)
 print("ops subscriber printed:")
 print(finish(sub))
+print("d1 subscriber printed:")
+print(finish(dev))
 print("broker log lines about the denied PUBLISH and the failed logins:")
 for l in b.log():
     if "Denied" in l or "not authorised" in l or "unauthorised" in l.lower():
@@ -126,7 +131,17 @@ section("A bridge: two brokers, one connection between them")
 a = m.Broker(name="site").start()
 c = m.Broker(extra="", name="cloud").start()
 a.stop()
-a.extra = f"connection to-cloud\naddress 127.0.0.1:{c.port}\ntopic dev/# out 1\ntopic cmd/# in 1\nbridge_protocol_version mqttv311\ntry_private false\nrestart_timeout 1"
+a.extra = "\n".join([
+    "connection to-cloud",
+    f"address 127.0.0.1:{c.port}",
+    "topic dev/+/telemetry out 1",        # from the site to the cloud
+    "topic dev/+/status out 1",
+    "topic resp/# out 1",
+    "topic dev/+/cmd in 1",               # from the cloud to the site
+    "topic dev/+/cfg in 1",
+    "bridge_protocol_version mqttv311",
+    "try_private false",
+    "restart_timeout 1"])
 a.start()
 time.sleep(1)
 print("site broker log:")
@@ -134,16 +149,16 @@ for l in a.log():
     if "bridge" in l.lower() or "to-cloud" in l:
         print("  " + l.replace(str(c.port), "CLOUDPORT"))
 sub = listen(f"-p {c.port} -t 'dev/#' -v")
-sub2 = listen(f"-p {a.port} -t 'cmd/#' -v")
+sub2 = listen(f"-p {a.port} -t 'dev/+/cmd' -v")
 sub3 = listen(f"-p {a.port} -t 'dev/#' -v")
 time.sleep(0.5)
-sh(f"mosquitto_pub -p {a.port} -t dev/d1/temp -m 21.5 -q 1", show=False)
-sh(f"mosquitto_pub -p {c.port} -t cmd/d1/reboot -m now -q 1", show=False)
-sh(f"mosquitto_pub -p {c.port} -t dev/cloudside/temp -m 99 -q 1", show=False)
+sh(f"mosquitto_pub -p {a.port} -t dev/d1/telemetry -m 21.5 -q 1", show=False)
+sh(f"mosquitto_pub -p {c.port} -t dev/d1/cmd -m reboot -q 1", show=False)
+sh(f"mosquitto_pub -p {c.port} -t dev/cloudside/telemetry -m 99 -q 1", show=False)
 time.sleep(0.5)
-print("subscriber at the cloud broker (dev/# out):", finish(sub).replace("\n", " | "))
-print("subscriber at the site broker (cmd/# in): ", finish(sub2).replace("\n", " | "))
-print("subscriber at the site broker (dev/#, all local): ", finish(sub3).replace("\n", " | "))
+print("subscriber at the cloud broker (dev/#):", finish(sub).replace("\n", " | "))
+print("subscriber at the site broker (dev/+/cmd):", finish(sub2).replace("\n", " | "))
+print("subscriber at the site broker (dev/#):", finish(sub3).replace("\n", " | "))
 a.close(); c.close()
 
 section("What the broker logs about a client that stops answering")

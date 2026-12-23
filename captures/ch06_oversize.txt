@@ -8,16 +8,17 @@
     4.5 s  connect failed, retry in 1 s
     5.5 s  connect failed, retry in 1 s
 
-== d1_naive: B, a 300 byte command
+== d1_naive: B, 25 commands of 300 bytes
     0.0 s  connected
-    1.5 s  -- publish a 300 byte command at QoS 1 --
+    1.5 s  -- publish 25 commands of 300 bytes at QoS 1 --
     1.5 s  link lost, reconnecting
     2.5 s  connect failed, retry in 1 s
     3.5 s  connect failed, retry in 1 s
-    4.5 s  -- publish led=off --
     4.5 s  connect failed, retry in 1 s
+    4.5 s  -- publish led=off --
     5.5 s  connect failed, retry in 1 s
     6.5 s  connect failed, retry in 1 s
+    7.5 s  connect failed, retry in 1 s
 
 == d1_fast: A, a command waits for the client in the persistent session
     0.0 s  connected
@@ -26,9 +27,11 @@
     1.5 s  cmd led=on
     1.5 s  connected
 
-== d1_fast: B, a 300 byte command
+== d1_fast: B, 25 commands of 300 bytes
     0.0 s  connected
-    1.5 s  -- publish a 300 byte command at QoS 1 --
+    1.5 s  -- publish 25 commands of 300 bytes at QoS 1 --
+    1.5 s  dropped an oversize command, 1 so far
+    2.0 s  dropped an oversize command, 25 so far
     4.5 s  -- publish led=off --
-    4.5 s  cmd led=off
+    4.6 s  cmd led=off
 

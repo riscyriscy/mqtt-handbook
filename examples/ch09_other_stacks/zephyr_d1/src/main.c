@@ -21,7 +21,7 @@ static struct mqtt_topic will_topic = { .topic = MQTT_UTF8_LITERAL("dev/d1/statu
 static struct mqtt_topic cmd_topic  = { .topic = MQTT_UTF8_LITERAL("dev/d1/cmd"),
                                         .qos = MQTT_QOS_1_AT_LEAST_ONCE,
                                         .no_local = 1,
-                                        .retain_handling = MQTT_RH_0_SEND_AT_SUBSCRIBE };
+                                        .retain_handling = MQTT_RH_2_DO_NOT_SEND };  /* never run a stored command */
 static struct mqtt_subscription_list cmd_sub = { .list = &cmd_topic, .list_count = 1,
                                                  .message_id = 1 };
 
@@ -87,12 +87,16 @@ static void on_mqtt(struct mqtt_client *c, const struct mqtt_evt *evt)
             if (n <= 0) { break; }
             got += n; left -= n;
         }
-        printk("cmd: %.*s\n", (int)MIN(got, sizeof body), body);
+        if (got > sizeof body) {                   /* never act on part of a command */
+            printk("cmd dropped: %u bytes is too long\n", got);
+        } else {
+            printk("cmd: %.*s\n", (int)got, body);
+        }
         if (p->message.topic.qos == MQTT_QOS_1_AT_LEAST_ONCE) {
             struct mqtt_puback_param ack = { .message_id = p->message_id };
             mqtt_publish_qos1_ack(c, &ack);
         }
-        if (rlen > 0) {
+        if (rlen > 0 && got <= sizeof body) {
             struct mqtt_binstr cd = { .data = corr, .len = clen };
             publish((const uint8_t *)rtopic, rlen, "{\"ok\":true}", 11, false,
                     clen ? &cd : NULL, false);
@@ -118,7 +122,7 @@ static void client_setup(void)
     client.client_id.utf8   = (const uint8_t *)"d1";
     client.client_id.size   = 2;
     client.protocol_version = MQTT_VERSION_5_0;
-    client.clean_session    = 1;
+    client.clean_session    = 0;                /* keep the session and its queued commands */
     client.keepalive        = 30;
     client.rx_buf = rx_buf; client.rx_buf_size = sizeof rx_buf;
     client.tx_buf = tx_buf; client.tx_buf_size = sizeof tx_buf;

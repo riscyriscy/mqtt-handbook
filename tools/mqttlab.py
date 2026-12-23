@@ -405,6 +405,7 @@ class Proxy:
         self.delay = 0.0
         self.hold = False
         self.drop_to_client = False
+        self.down = False
         self.conns: list[socket.socket] = []
         self.t0 = time.monotonic()
         self.srv = socket.socket()
@@ -420,6 +421,9 @@ class Proxy:
                 c, _ = self.srv.accept()
             except OSError:
                 return
+            if self.down:                  # the link is down: refuse the connection
+                c.close()
+                continue
             try:
                 s = socket.create_connection(("127.0.0.1", self.target))
             except OSError:

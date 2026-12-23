@@ -54,12 +54,31 @@ with m.Broker(extra=f"listener {tls_port} 127.0.0.1\ncafile {d}/ca.crt\ncertfile
     s.recv(10)
     time.sleep(0.3)
     tls_c, tls_s = px.bytes("C>B") - c0, px.bytes("B>C") - s0
-    print(f"\nthe same exchange over TLS 1.3: client sent {tls_c} bytes, broker sent {tls_s} bytes in TLS records (TCP headers not counted)")
+    print(f"\nthe same exchange over TLS 1.3: client sent {tls_c} bytes, broker sent {tls_s} bytes in TLS records (TCP headers not counted here)")
     s.close()
     px.close()
 
-print("\nbytes per day spent on keepalive alone, from the measured sizes: TCP %d bytes per exchange at the IP level, TLS records %d bytes per exchange" % (tcp_total, tls_c + tls_s))
-print(f"{'keepalive':>10} {'exchanges/day':>14} {'TCP KB/day':>11} {'TLS record KB/day':>18}")
+with m.Broker(extra=f"listener {tls_port} 127.0.0.1\ncafile {d}/ca.crt\ncertfile {d}/server.crt\nkeyfile {d}/server.key\n") as b:
+    ctx = ssl.create_default_context(cafile=f"{d}/ca.crt")
+    s = ctx.wrap_socket(socket.create_connection(("127.0.0.1", tls_port)), server_hostname="localhost")
+    s.sendall(m.connect("d1", 60))
+    s.recv(100)
+    time.sleep(0.5)
+    pcap = tempfile.mktemp(suffix=".pcap")
+    cap = subprocess.Popen(["tcpdump", "-i", "lo", "--immediate-mode", "-n", "-U", "-w", pcap, "tcp", "port", str(tls_port)], stderr=subprocess.DEVNULL)
+    time.sleep(0.5)
+    s.sendall(m.pingreq())
+    s.recv(10)
+    time.sleep(0.5)
+    cap.terminate()
+    cap.wait()
+    s.close()
+    pk = oh.pcap_packets(pcap)
+    tls_ip = sum(x[2] for x in pk)
+    print(f"over TLS 1.3 on the wire: {len(pk)} IP packets, {tls_ip} bytes at the IP level")
+
+print("\nbytes per day spent on keepalive alone, from the measured sizes: TCP %d bytes per exchange at the IP level, TLS %d bytes per exchange at the IP level (%d of them in TLS records)" % (tcp_total, tls_ip, tls_c + tls_s))
+print(f"{'keepalive':>10} {'exchanges/day':>14} {'TCP KB/day':>11} {'TLS KB/day':>11}")
 for ka in (15, 30, 60, 300, 1200):
     n = 86400 // ka
-    print(f"{ka:>9}s {n:>14} {n * tcp_total / 1000:>11.0f} {n * (tls_c + tls_s) / 1000:>18.0f}")
+    print(f"{ka:>9}s {n:>14} {n * tcp_total / 1000:>11.0f} {n * tls_ip / 1000:>11.0f}")

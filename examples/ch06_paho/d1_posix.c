@@ -64,7 +64,14 @@ int main(int argc, char **argv)
         fd = dial(port);
         if (fd < 0 || mqtt_start() != 0) { printf("connect failed, retry in 1 s\n"); fflush(stdout); if (fd >= 0) close(fd); sleep(1); continue; }
         printf("connected\n"); fflush(stdout);
-        while (mqtt_poll() >= 0) usleep(20000);
+        unsigned seen = mqtt_dropped;
+        while (mqtt_poll() >= 0) {
+            if (mqtt_dropped != seen) {
+                seen = mqtt_dropped;
+                if (seen == 1 || seen % 25 == 0) { printf("dropped an oversize command, %u so far\n", seen); fflush(stdout); }
+            }
+            usleep(20000);
+        }
         printf("link lost, reconnecting\n"); fflush(stdout);
         close(fd);
         sleep(1);

@@ -9,6 +9,6 @@
   the same reading as an MQTT 3.1.1 PUBLISH is 19 bytes against 11 bytes in MQTT-SN; in the IP packet that is 71 bytes over TCP (with timestamps) against 39 bytes over UDP
 
 == A short topic name of two characters needs no REGISTER
-  PUBLISH to short topic t1 sent: PUBLISH, 11 bytes: 0b 0c 02 74 31 00 00 31 39 2e 30
-  PUBLISH to short topic t1 sent: PUBLISH, 11 bytes: 0b 0c 02 74 31 00 00 31 39 2e 30
+  PUBLISH to short topic t1, nobody subscribes yet sent: PUBLISH, 11 bytes: 0b 0c 02 74 31 00 00 31 39 2e 30
+  PUBLISH to short topic t1 again, now that an MQTT client subscribes to t1 sent: PUBLISH, 11 bytes: 0b 0c 02 74 31 00 00 31 39 2e 30
   the MQTT subscriber received: PUBLISH flags=0000 len=8 topic='t1' qos=0 retain=0 dup=0 payload=b'19.0'

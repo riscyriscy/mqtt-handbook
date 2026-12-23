@@ -9,7 +9,7 @@ inc="-Iconfig_m4 -I. -I$k/include -I$k/portable/GCC/ARM_CM4F -I$c/source/include
 for f in $c/source/core_mqtt.c $c/source/core_mqtt_serializer.c $c/source/core_mqtt_serializer_private.c \
          $c/source/core_mqtt_state.c $c/source/core_mqtt_prop_serializer.c $c/source/core_mqtt_prop_deserializer.c mqtt_task.c; do
   arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -Os -ffunction-sections -fdata-sections \
-    -fstack-usage -w $inc -c "$f" -o m4/$(basename "$f" .c).o
+    -fstack-usage -fmacro-prefix-map=$c=coreMQTT -w $inc -c "$f" -o m4/$(basename "$f" .c).o
 done
 echo "--- arm-none-eabi-size -B -t m4/*.o"
 arm-none-eabi-size -B -t m4/*.o

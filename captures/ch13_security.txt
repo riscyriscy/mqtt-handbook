@@ -1,56 +1,56 @@
 
 == A TLS listener and what a client sees when something is wrong
-$ mosquitto_pub -p 38639 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 -d 2>&1 | head -3
+$ mosquitto_pub -p 37373 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 -d 2>&1 | head -3
 Client null sending CONNECT
 Client null received CONNACK (0)
 Client null sending PUBLISH (d0, q0, r0, m1, 'dev/d1/temp', ... (4 bytes))
-$ mosquitto_pub -d -p 38639 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
+$ mosquitto_pub -d -p 37373 --cafile $OTHER_CA/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
 Error: Protocol error
 OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed
-$ mosquitto_pub -d -h 127.0.0.1 -p 38639 -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
+$ mosquitto_pub -d -h 127.0.0.1 -p 37373 -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
 Error: The connection was lost.
-$ mosquitto_pub -d -h localhost -p 58307 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
+$ mosquitto_pub -d -h localhost -p 51449 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
 Error: Protocol error
 Error: host name verification failed.
 OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed
-$ mosquitto_pub -h localhost -p 58307 --cafile $DIR/ca.crt --insecure -t dev/d1/temp -m 21.5 -d 2>&1 | grep -E 'CONNACK|rror'
+$ mosquitto_pub -h localhost -p 51449 --cafile $DIR/ca.crt --insecure -t dev/d1/temp -m 21.5 -d 2>&1 | grep -E 'CONNACK|rror'
 Client null received CONNACK (0)
 
 == The clock of the device is part of the certificate check
-the server certificate is valid for 30 days from today; today is 2026-12-17
+the server certificate is valid for 30 days from today; today is 2026-12-23
 
 the clock is right
-$ mosquitto_pub -d -h localhost -p 53759 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
+$ mosquitto_pub -d -h localhost -p 47843 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
 Client null received CONNACK (0)
 exit status 0
 
 the clock is at the epoch, 1970-01-01
-$ faketime '1970-01-01 00:00:10' mosquitto_pub -d -h localhost -p 53759 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
+$ faketime '1970-01-01 00:00:10' mosquitto_pub -d -h localhost -p 47843 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
 Error: Protocol error
 OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed
 exit status 14
 
 the clock is 60 days ahead
-$ faketime -f '+60d' mosquitto_pub -d -h localhost -p 53759 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
+$ faketime -f '+60d' mosquitto_pub -d -h localhost -p 47843 --cafile $DIR/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'
 Error: Protocol error
 OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed
 exit status 14
 
 == The same check by openssl, which names the reason
-  clock 1970-01-01: CN = Lab CA / error 9 at 1 depth lookup: certificate is not yet valid / error /tmp/tmpqz90rwi9/server.crt: verification failed
-  clock 60 days ahead: CN = localhost / error 10 at 0 depth lookup: certificate has expired / error /tmp/tmpqz90rwi9/server.crt: verification failed
+  clock 1970-01-01: CN = Lab CA / error 9 at 1 depth lookup: certificate is not yet valid / error $DIR/server.crt: verification failed
+  clock 60 days ahead: CN = localhost / error 10 at 0 depth lookup: certificate has expired / error $DIR/server.crt: verification failed
 
 == Client certificates: the identity is the certificate
-$ mosquitto_pub -d -p 46805 --cafile $DIR/ca.crt -t dev/d1/temp -m 1 2>&1 | grep -E 'CONNACK|rror'
+$ mosquitto_pub -d -p 38711 --cafile $DIR/ca.crt -t dev/d1/temp -m 1 2>&1 | grep -E 'CONNACK|rror'
 Error: The connection was lost.
 OpenSSL Error[0]: error:0A00045C:SSL routines::tlsv13 alert certificate required
-$ mosquitto_pub -p 46805 --cafile $DIR/ca.crt --cert $DIR/d1.crt --key $DIR/d1.key -i d1 -t dev/d1/temp -m 21.5 -d 2>&1 | grep -E 'CONNACK|PUBLISH'
+$ mosquitto_pub -p 38711 --cafile $DIR/ca.crt --cert $DIR/d1.crt --key $DIR/d1.key -i d1 -t dev/d1/temp -m 21.5 -d 2>&1 | grep -E 'CONNACK|PUBLISH'
 Client d1 received CONNACK (0)
 Client d1 sending PUBLISH (d0, q0, r0, m1, 'dev/d1/temp', ... (4 bytes))
-$ mosquitto_pub -p 46805 --cafile $DIR/ca.crt --cert $DIR/d1.crt --key $DIR/d1.key -i d1 -t dev/d2/temp -m 99 -q 1 -d 2>&1 | grep -E 'PUBACK|Denied|PUBLISH'
+$ mosquitto_pub -p 38711 --cafile $DIR/ca.crt --cert $DIR/d1.crt --key $DIR/d1.key -i d1 -t dev/d2/temp -m 99 -q 1 -d 2>&1 | grep -E 'PUBACK|Denied|PUBLISH'
 Client d1 sending PUBLISH (d0, q1, r0, m1, 'dev/d2/temp', ... (2 bytes))
 Client d1 received PUBACK (Mid: 1, RC:0)
-$ mosquitto_pub -p 46805 --cafile $DIR/ca.crt --cert $DIR/d1.crt --key $DIR/d1.key -i d1 -t dev/d1/temp -m 1 -d 2>&1 | grep -E 'CONNACK|rror'
+$ mosquitto_pub -p 38711 --cafile $DIR/ca.crt --cert $OTHER_CA/d1.crt --key $OTHER_CA/d1.key -i d1 -t dev/d1/temp -m 1 -d 2>&1 | grep -E 'CONNACK|rror'
 Error: The connection was lost.
 OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
 broker log:
@@ -61,17 +61,17 @@ broker log:
 == What a handshake costs: bytes on the wire and CPU time of the broker
 client TLS library: OpenSSL 3.5.9 29 Sep 2026
 server key   TLS       client sent  broker sent  second connection with the saved session: sent, received, resumed
-EC P-256     TLSv1.3          1634         1769    1921    538 True
-EC P-256     TLSv1.2           321         1317     613    174 True
+EC P-256     TLSv1.3          1634         1767    1921    538 True
+EC P-256     TLSv1.2           321         1315     613    174 True
 RSA 2048     TLSv1.3          1634         2744    1921    538 True
 RSA 2048     TLSv1.2           321         2292     613    174 True
 
 TLS 1.3, EC P-256 server key: what the client sends depends on the groups that it offers
 groups offered by the client        client sent  broker sent
-the OpenSSL defaults                       1634         1769
-P-256 only                                  635         1826
+the OpenSSL defaults                       1634         1767
+P-256 only                                  635         1827
 X25519 only                                 635         1769
 
 broker CPU time for 300 sequential connections, each with a full handshake and a CONNECT
-  EC P-256: 1.07 ms of broker CPU per connection
-  RSA 2048: 1.40 ms of broker CPU per connection
+  EC P-256: 1.00 ms of broker CPU per connection
+  RSA 2048: 1.23 ms of broker CPU per connection

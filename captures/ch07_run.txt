@@ -1,42 +1,85 @@
 == Start, publish, receive a command with a response topic
     0.0 s  d1agent: connected
-    0.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=1 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    0.0 s  watch: PUBLISH flags=0010 len=63 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=1 payload=b'{"t":48.3,"n":1}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
     0.0 s  watch: PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'online'
-    1.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=3 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
-    2.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=4 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
-    2.5 s  watch: PUBLISH flags=0010 len=51 topic='dev/d1/cmd' qos=1 retain=0 dup=0 id=5 payload=b'{"op":"led","on":1}' props=[Response Topic = resp/ctrl; Correlation Data = 0x002a]
+    1.0 s  watch: PUBLISH flags=0010 len=63 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=3 payload=b'{"t":48.3,"n":2}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    2.0 s  watch: PUBLISH flags=0010 len=63 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=4 payload=b'{"t":48.3,"n":3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
     2.5 s  d1agent: cmd on dev/d1/cmd: {"op":"led","on":1}
+    2.5 s  watch: PUBLISH flags=0010 len=51 topic='dev/d1/cmd' qos=1 retain=0 dup=0 id=5 payload=b'{"op":"led","on":1}' props=[Response Topic = resp/ctrl; Correlation Data = 0x002a]
     2.5 s  watch: PUBLISH flags=0010 len=30 topic='resp/ctrl' qos=1 retain=0 dup=0 id=6 payload=b'{"ok":true}' props=[Correlation Data = 0x002a]
-    3.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=7 payload=b'{"t":48.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    3.0 s  watch: PUBLISH flags=0010 len=63 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=7 payload=b'{"t":48.3,"n":4}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
 
 == Resident memory and size of the agent
-  VmRSS:     3932 kB, Threads: 2
-  22584 d1agent
+  VmRSS:     3956 kB, Threads: 2
+  27304 d1agent
   112720 /usr/lib/x86_64-linux-gnu/libmosquitto.so.2.0.18
 
+== The link is down for 4 s: a command is published meanwhile
+  link down at   3.5 s, up again at   7.5 s
+    3.5 s  d1agent: connection lost: The connection was lost.
+    4.0 s  d1agent: sample 5 queued: no connection
+    4.5 s  d1agent: connection lost: The connection was lost.
+    4.5 s  -----: led=off published while the link is down
+    5.0 s  d1agent: sample 6 queued: no connection
+    6.0 s  d1agent: sample 7 queued: no connection
+    7.0 s  d1agent: sample 8 queued: no connection
+    8.0 s  d1agent: sample 9 queued: no connection
+    8.5 s  d1agent: connected
+    8.5 s  d1agent: cmd on dev/d1/cmd: led=off
+  sample numbers at the watcher: 5 6 7 8 9 10 11 12
+
 == The broker stops for 4 s and comes back (SIGTERM, then start)
-  broker stopped at   3.5 s
-    3.6 s  d1agent: connection lost: The connection was lost.
-    4.0 s  d1agent: telemetry not sent: The client is not currently connected.
-    5.0 s  d1agent: telemetry not sent: The client is not currently connected.
-    6.0 s  d1agent: telemetry not sent: The client is not currently connected.
-    7.0 s  d1agent: telemetry not sent: The client is not currently connected.
-    8.0 s  d1agent: telemetry not sent: The client is not currently connected.
-    8.6 s  d1agent: connected
-    8.6 s  watch: PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=1 payload=b'online'
+  broker stopped at  11.5 s
+   11.5 s  d1agent: connection lost: The connection was lost.
+   12.0 s  d1agent: sample 13 queued: no connection
+   12.5 s  d1agent: connection lost: The connection was lost.
+   13.0 s  d1agent: sample 14 queued: no connection
+   14.0 s  d1agent: sample 15 queued: no connection
+   15.0 s  d1agent: sample 16 queued: no connection
+   16.0 s  d1agent: sample 17 queued: no connection
+   16.5 s  d1agent: connected
+   16.5 s  watch: PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=1 payload=b'online'
+  sample numbers at the second watcher: 13 14 15 16 17 18 19 20
 
 == The agent is killed (kill -9): the will arrives after the will delay of 3 s
-  agent killed at  11.4 s
-   14.7 s  watch: PUBLISH flags=0010 len=25 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'offline'
+  agent killed at  19.3 s
+   23.2 s  watch: PUBLISH flags=0010 len=25 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'offline'
 
 == The agent is stopped with SIGTERM: it says goodbye itself, no will
-  SIGTERM at  17.7 s, exit status 0
-   17.7 s  watch: PUBLISH flags=0010 len=25 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'offline'
+  SIGTERM at  25.6 s, exit status 0
+   25.6 s  watch: PUBLISH flags=0010 len=25 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'offline'
+
+== A retained configuration, and a command identifier that survives a restart
+  first run: publish 41:reboot
+  first run: publish 41:reboot
+  first run: publish 40:reboot
+  first run: publish 42:reboot
+    d1agent: connected
+    d1agent: config: sample every 2 s
+    d1agent: config: sample every 2 s
+    d1agent: cmd on dev/d1/cmd: 41:reboot
+    d1agent: command 41 seen before, not run
+    d1agent: command 40 seen before, not run
+    d1agent: cmd on dev/d1/cmd: 42:reboot
+  after a restart: publish 42:reboot
+  after a restart: publish 43:reboot
+    d1agent: connected
+    d1agent: config: sample every 2 s
+    d1agent: command 42 seen before, not run
+    d1agent: cmd on dev/d1/cmd: 43:reboot
+
+== TLS with a client certificate
+  the CA that signed the server:
+    d1agent: connected
+    broker: New client connected from 127.0.0.1:37932 as d1 (p5, c0, k30, u'd1').
+  a different CA:
+    d1agent: connection lost: Protocol error
+    d1agent: sample 2 queued: no connection
 
 == Under valgrind: no leaks after a start, a command and a stop
   HEAP SUMMARY:
       in use at exit: 56 bytes in 1 blocks
-    total heap usage: 118 allocs, 117 frees, 32,041 bytes allocated
+    total heap usage: 122 allocs, 121 frees, 32,167 bytes allocated
   56 bytes in 1 blocks are still reachable in loss record 1 of 1
      definitely lost: 0 bytes in 0 blocks
      indirectly lost: 0 bytes in 0 blocks

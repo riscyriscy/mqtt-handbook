@@ -1,0 +1,21 @@
+$ build_esp.sh
+
+== Connect, publish readings, take commands
+    0.1 s  esp   : connected, session present 0
+    0.3 s  watch : PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=2 payload=b'online'
+    3.5 s  watch : PUBLISH flags=0010 len=34 topic='dev/d1/cmd' qos=1 retain=0 dup=0 id=5 payload=b'{"op":"led","on":1}'
+    3.6 s  esp   : cmd: {"op":"led","on":1}
+    3.6 s  esp   : cmd dropped: 90 bytes is too long
+  telemetry payloads at the watcher: 21.0 21.1 21.2 21.3
+
+== The link is down for 4 s: a command is published meanwhile
+  link down at   4.5 s
+    4.5 s  watch : PUBLISH flags=0010 len=25 topic='dev/d1/status' qos=1 retain=0 dup=0 id=8 payload=b'offline'
+    4.6 s  esp   : error type 1
+    4.6 s  esp   : disconnected
+    7.7 s  esp   : error type 1
+    7.7 s  esp   : disconnected
+   10.8 s  esp   : connected, session present 1
+   10.8 s  esp   : cmd: {"op":"led","on":0}
+   11.2 s  watch : PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=17 payload=b'online'
+  telemetry payloads at the watcher, the whole run: 21.0 21.1 21.2 21.3 21.4 21.5 21.6 21.7 21.8 21.9 22.0 22.1 22.2 22.3

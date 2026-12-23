@@ -1,0 +1,31 @@
+
+== libmosquitto (mosquitto_pub and mosquitto_sub, both at QoS 2)
+    84 B  Publish Message (id=1) [dev/d1/telemetry]
+    56 B  Publish Received (id=1)
+    56 B  Publish Release (id=1)
+    84 B  Publish Message (id=1) [dev/d1/telemetry]
+    56 B  Publish Complete (id=1)
+    56 B  Publish Received (id=1)
+    56 B  Publish Release (id=1)
+    56 B  Publish Complete (id=1)
+  8 packets, 504 bytes at the IP level, both hops together
+  the subscriber printed: dev/d1/telemetry {"t":21.5}
+
+== Paho for Python (MQTT 5, both at QoS 2)
+    85 B  Publish Message (id=1) [dev/d1/telemetry]
+    56 B  Publish Received (id=1)
+    56 B  Publish Release (id=1)
+    85 B  Publish Message (id=1) [dev/d1/telemetry]
+    56 B  Publish Complete (id=1)
+    56 B  Publish Received (id=1)
+    56 B  Publish Release (id=1)
+    56 B  Publish Complete (id=1)
+  8 packets, 506 bytes at the IP level, both hops together
+  the subscriber received: [('dev/d1/telemetry', 2, b'{"t":21.5}')]
+
+== a QoS 2 publisher gets the PUBREC, drops the connection before it sends the PUBREL, reconnects with its session and sends the same PUBLISH again with DUP
+  broker answers the first PUBLISH with: PUBREC flags=0000 len=2 id=7
+  CONNACK: CONNACK flags=0000 len=2 session_present=1 code=0x00
+  broker answers the repeated PUBLISH with: PUBREC flags=0000 len=2 id=7
+  PUBREL answered with: PUBCOMP flags=0000 len=2 id=7
+  the subscriber received 1 PUBLISH packet for the message

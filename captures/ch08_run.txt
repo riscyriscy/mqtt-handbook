@@ -1,25 +1,34 @@
-built /tmp/mq/repo/mqtt-handbook/examples/ch08_coremqtt/out/mqtt_host
+built examples/ch08_coremqtt/out/mqtt_host
 == Connect, publish readings, answer a command
-    0.0 s  task : session up
-    0.0 s  watch: PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=1 payload=b'online'
-    0.0 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=2 payload=b'{"t":21.0}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
-    1.2 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=3 payload=b'{"t":21.1}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
-    2.4 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=4 payload=b'{"t":21.2}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    0.0 s  task : TCP connect failed
+    0.0 s  task : retry in 1001 ms
+    1.1 s  task : session up
+    1.1 s  watch: PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=1 payload=b'online'
+    1.1 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=2 payload=b'{"t":21.0}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    1.1 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=3 payload=b'{"t":21.1}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    2.2 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=4 payload=b'{"t":21.2}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
     2.5 s  watch: PUBLISH flags=0010 len=51 topic='dev/d1/cmd' qos=1 retain=0 dup=0 id=5 payload=b'{"op":"led","on":1}' props=[Response Topic = resp/ctrl; Correlation Data = 0x002a]
     2.5 s  task : cmd on dev/d1/cmd: {"op":"led","on":1}
-    2.6 s  watch: PUBLISH flags=0010 len=30 topic='resp/ctrl' qos=1 retain=0 dup=0 id=6 payload=b'{"ok":true}' props=[Correlation Data = 0x002a]
-    3.5 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=7 payload=b'{"t":21.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    2.5 s  watch: PUBLISH flags=0010 len=30 topic='resp/ctrl' qos=1 retain=0 dup=0 id=6 payload=b'{"ok":true}' props=[Correlation Data = 0x002a]
+    3.3 s  watch: PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=7 payload=b'{"t":21.3}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
 
 == A command without a Response Topic
     4.0 s  task : cmd on dev/d1/cmd: {"op":"noop"}
 
-== The broker goes away for 6 s: readings queue up, the task backs off, then reconnects
-  broker stopped at   5.2 s
+== The link is down for 4 s: a command is published meanwhile
+  link down at   5.2 s, up again at   9.2 s
     5.2 s  task : session down: MQTTRecvFailed
-    5.2 s  task : retry in 1461 ms
-    6.9 s  task : TCP connect failed
-    6.9 s  task : retry in 2422 ms
-    9.7 s  task : TCP connect failed
-    9.7 s  task : retry in 4344 ms
-   14.8 s  task : session up
-  readings that reached the second watcher: 11: 21.5 21.6 21.7 21.8 21.9 22.0 22.1 22.2 22.3 22.4 22.5
+    5.2 s  task : retry in 2301 ms
+    7.8 s  task : session down: MQTTRecvFailed
+    7.8 s  task : retry in 4102 ms
+   12.4 s  task : session up
+   12.4 s  task : cmd on dev/d1/cmd: {"op":"led","on":0}
+  telemetry at the watcher: 21.5 21.6 21.7 21.8 21.9 22.0 22.1 22.2
+
+== The broker goes away for 6 s: readings queue up, the task backs off, then reconnects
+  broker stopped at  14.2 s
+   14.2 s  task : session down: MQTTRecvFailed
+   14.2 s  task : retry in 8381 ms
+   23.1 s  task : sensor: queue full
+   23.4 s  task : session up
+  readings that reached the second watcher: 17: 22.3 22.4 22.5 22.6 22.7 22.8 22.9 23.0 23.2 23.3 23.4 23.5 23.6 23.7 23.8 23.9 24.0

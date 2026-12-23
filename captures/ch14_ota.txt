@@ -1,0 +1,7 @@
+chunk bytes  in flight  chunks  PUBLISH adds  PUBACK   bytes on one hop  overhead  SHA-256 matches
+        256          1    1024            22       4             288768     10.2%             True
+        256         10    1024            22       4             288768     10.2%             True
+       1024          1     256            21       4             268544      2.4%             True
+       1024         10     256            21       4             268544      2.4%             True
+       4096          1      64            20       4             263680      0.6%             True
+       4096         10      64            20       4             263680      0.6%             True

@@ -1,5 +1,5 @@
 $ build_zephyr.sh
-2028112 zephyr.exe
+2025728 zephyr.exe
 
 == Connect, publish readings, answer a command
     0.0 s  zephyr: WARNING: Using a test - not safe - entropy source
@@ -7,10 +7,10 @@ $ build_zephyr.sh
     0.0 s  zephyr: connected
     0.0 s  watch : PUBLISH flags=0010 len=24 topic='dev/d1/status' qos=1 retain=0 dup=0 id=1 payload=b'online'
     0.0 s  watch : PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=2 payload=b'{"t":21.0}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
-    1.1 s  watch : PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=3 payload=b'{"t":21.1}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
+    1.0 s  watch : PUBLISH flags=0010 len=57 topic='dev/d1/telemetry' qos=1 retain=0 dup=0 id=3 payload=b'{"t":21.1}' props=[Payload Format Indicator = 1; Content Type = application/json; Message Expiry Interval = 60]
     3.5 s  watch : PUBLISH flags=0010 len=51 topic='dev/d1/cmd' qos=1 retain=0 dup=0 id=6 payload=b'{"op":"led","on":1}' props=[Response Topic = resp/ctrl; Correlation Data = 0x002a]
     3.5 s  zephyr: cmd: {"op":"led","on":1}
-    3.6 s  watch : PUBLISH flags=0010 len=30 topic='resp/ctrl' qos=1 retain=0 dup=0 id=7 payload=b'{"ok":true}' props=[Correlation Data = 0x002a]
+    3.5 s  watch : PUBLISH flags=0010 len=30 topic='resp/ctrl' qos=1 retain=0 dup=0 id=7 payload=b'{"ok":true}' props=[Correlation Data = 0x002a]
   telemetry payloads at the watcher: 21.0 21.1 21.2 21.3 21.4
 
 == The broker goes away for 4 s

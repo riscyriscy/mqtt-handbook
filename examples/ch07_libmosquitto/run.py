@@ -1,5 +1,6 @@
 """Chapter 7: the libmosquitto agent d1agent, run against a real Mosquitto broker."""
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -31,10 +32,15 @@ def show(rows, skip=()):
 
 
 def start_agent(port, env_extra=None, prefix=()):
-    env = dict(os.environ, D1_TEMP_FILE=TEMP, D1_WILL_DELAY="3", **(env_extra or {}))
+    env = dict(os.environ, D1_TEMP_FILE=TEMP, D1_WILL_DELAY="3", D1_ID_FILE=ID_FILE, **(env_extra or {}))
     p = subprocess.Popen(list(prefix) + [os.path.join(HERE, "d1agent"), "127.0.0.1", str(port), "1"], stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True, bufsize=1, env=env)
     return p, Reader(p, "d1agent")
+
+
+def samples(rows):
+    """The sample numbers of the telemetry in the rows, in the order of arrival."""
+    return " ".join(re.search(r'"n":(\d+)', l).group(1) for _, _, l in rows if "telemetry" in l)
 
 
 def watcher(port):
@@ -63,11 +69,13 @@ def watcher(port):
 subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-o", os.path.join(HERE, "d1agent"), os.path.join(HERE, "d1agent.c"), "-lmosquitto"], check=True)
 TEMP = tempfile.mktemp()
 open(TEMP, "w").write("48300\n")
+ID_FILE = tempfile.mktemp()                 # where the agent keeps the last command identifier
 b = m.Broker().start()
+pr_link = m.Proxy(b.port)                 # the agent reaches the broker through this, so that the run can take the link down
 w, wrows = watcher(b.port)
 t0 = time.time()
 wrows.clear()
-agent, ar = start_agent(b.port)
+agent, ar = start_agent(pr_link.port)
 
 print("== Start, publish, receive a command with a response topic")
 time.sleep(2.5)
@@ -88,6 +96,21 @@ print("  " + [l for l in status.splitlines() if l.startswith("VmRSS")][0].replac
       + [l for l in status.splitlines() if l.startswith("Threads")][0].replace("\t", " "))
 print("  " + subprocess.run(f"ls -l {HERE}/d1agent /usr/lib/x86_64-linux-gnu/libmosquitto.so.2.0.18 2>/dev/null | awk '{{print $5, $9}}' | sed 's#{HERE}/##'", shell=True, capture_output=True, text=True).stdout.strip().replace("\n", "\n  "))
 
+print("\n== The link is down for 4 s: a command is published meanwhile")
+n_a, n_w = len(ar.lines), len(wrows)
+tk = time.time() - t0
+pr_link.down = True
+pr_link.cut()
+time.sleep(1)
+subprocess.run(["mosquitto_pub", "-p", str(b.port), "-q", "1", "-t", "dev/d1/cmd", "-m", "led=off"])
+rows_cmd = [(time.time() - t0, "-----", "led=off published while the link is down")]
+time.sleep(3)
+pr_link.down = False
+time.sleep(4)
+print(f"  link down at {tk:5.1f} s, up again at {tk + 4:5.1f} s")
+show(rows_cmd + ar.lines[n_a:])
+print("  sample numbers at the watcher:", samples(wrows[n_w:]))
+
 print("\n== The broker stops for 4 s and comes back (SIGTERM, then start)")
 n_a, n_w = len(ar.lines), len(wrows)
 tk = time.time() - t0
@@ -99,6 +122,7 @@ time.sleep(0.01)
 time.sleep(3.5)
 print(f"  broker stopped at {tk:5.1f} s")
 show(ar.lines[n_a:] + [r for r in wrows2 if "telemetry" not in r[2]], skip=())
+print("  sample numbers at the second watcher:", samples(wrows2))
 w2.close()
 
 print("\n== The agent is killed (kill -9): the will arrives after the will delay of 3 s")
@@ -113,7 +137,7 @@ show([r for r in wrows3 if "status" in r[2]])
 w3.close()
 
 print("\n== The agent is stopped with SIGTERM: it says goodbye itself, no will")
-agent, ar = start_agent(b.port)
+agent, ar = start_agent(pr_link.port)
 time.sleep(1.5)
 w4, wrows4 = watcher(b.port)
 time.sleep(0.3)
@@ -124,11 +148,58 @@ time.sleep(4.5)
 print(f"  SIGTERM at {tk:5.1f} s, exit status {agent.poll()}")
 show([r for r in wrows4 if "status" in r[2]])
 w4.close()
+
+
+def publish(port, topic, text, *extra):
+    subprocess.run(["mosquitto_pub", "-p", str(port), "-q", "1", "-t", topic, "-m", text, *extra], check=True)
+
+
+def stop(p):
+    p.send_signal(signal.SIGTERM)
+    p.wait(timeout=10)
+    time.sleep(0.2)
+
+
+print("\n== A retained configuration, and a command identifier that survives a restart")
+publish(b.port, "dev/d1/cfg", "interval=2", "-r")
+for run, commands in (("first run", ("41:reboot", "41:reboot", "40:reboot", "42:reboot")), ("after a restart", ("42:reboot", "43:reboot"))):
+    agent, ar = start_agent(pr_link.port)
+    time.sleep(1)
+    for text in commands:
+        print(f"  {run}: publish {text}")
+        publish(b.port, "dev/d1/cmd", text)
+        time.sleep(0.3)
+    stop(agent)
+    for _, _, l in ar.lines:
+        print(f"    d1agent: {l}")
+b.close()
+
+print("\n== TLS with a client certificate")
+CERTS = os.path.join(HERE, "..", "..", "tools", "certs.sh")
+good, other = tempfile.mkdtemp(), tempfile.mkdtemp()
+subprocess.run([CERTS, good, "d1"], check=True, capture_output=True)
+subprocess.run([CERTS, other], check=True, capture_output=True)
+tls_port = m.free_port()
+b = m.Broker(extra=f"listener {tls_port} 127.0.0.1\ncafile {good}/ca.crt\ncertfile {good}/server.crt\nkeyfile {good}/server.key\n"
+                   "require_certificate true\nuse_identity_as_username true", name="tls")
+b.start()
+files = {"D1_CERT": f"{good}/d1.crt", "D1_KEY": f"{good}/d1.key"}
+for label, ca in (("the CA that signed the server", good), ("a different CA", other)):
+    n = len(b.log())
+    agent, ar = start_agent(tls_port, {"D1_CAFILE": f"{ca}/ca.crt", **files})
+    time.sleep(1.5)
+    stop(agent)
+    print(f"  {label}:")
+    for _, _, l in ar.lines[:3]:
+        print(f"    d1agent: {l}")
+    for l in b.log()[n:]:
+        if "New client connected" in l:
+            print("    broker: " + re.sub(r"^\d+: ", "", l))
 b.close()
 
 print("\n== Under valgrind: no leaks after a start, a command and a stop")
 b = m.Broker().start()
-env = dict(os.environ, D1_TEMP_FILE=TEMP, D1_WILL_DELAY="3")
+env = dict(os.environ, D1_TEMP_FILE=TEMP, D1_WILL_DELAY="3", D1_ID_FILE=ID_FILE)
 p = subprocess.Popen(["valgrind", "--leak-check=full", "--show-leak-kinds=all", "--error-exitcode=9", f"{HERE}/d1agent", "127.0.0.1", str(b.port), "1"],
                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
 time.sleep(5)

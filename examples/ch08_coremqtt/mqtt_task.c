@@ -33,6 +33,44 @@ static MQTTPubAckInfo_t inRecords[MAX_INFLIGHT];    /* broker's QoS 1 publishes 
 static MQTTContext_t    mqtt;
 static NetworkContext_t net;
 
+/* Copies of the QoS 1 publishes that have no PUBACK yet. When a session resumes, the library sends them again. */
+#define STORE_BYTES 192U
+static struct { uint32_t handle; size_t len; uint8_t bytes[STORE_BYTES]; } store[MAX_INFLIGHT];
+
+static bool storePacket(MQTTContext_t *c, uint32_t handle, MQTTVec_t *vec)
+{
+    size_t n = 0;
+    (void)c;
+    if (MQTT_GetBytesInMQTTVec(vec, &n) != MQTTSuccess || n > STORE_BYTES) return false;
+    for (size_t i = 0; i < MAX_INFLIGHT; i++) {
+        if (store[i].len == 0) {
+            MQTT_SerializeMQTTVec(store[i].bytes, vec);
+            store[i].handle = handle; store[i].len = n;
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool retrievePacket(MQTTContext_t *c, uint32_t handle, uint8_t **bytes, size_t *len)
+{
+    (void)c;
+    for (size_t i = 0; i < MAX_INFLIGHT; i++) {
+        if (store[i].len != 0 && store[i].handle == handle) {
+            *bytes = store[i].bytes; *len = store[i].len;
+            return true;
+        }
+    }
+    return false;
+}
+
+static void clearPacket(MQTTContext_t *c, uint32_t handle)
+{
+    (void)c;
+    for (size_t i = 0; i < MAX_INFLIGHT; i++)
+        if (store[i].handle == handle) store[i].len = 0;
+}
+
 /* Request/response state captured in the callback, answered from the task loop. */
 static char          respTopic[64];
 static size_t        respTopicLen;
@@ -105,7 +143,7 @@ static MQTTStatus_t startSession(void)
     MQTTFixedBuffer_t fb = { .pBuffer = netBuf, .size = sizeof netBuf };
     TransportInterface_t tr = { .send = transport_send, .recv = transport_recv,
                                 .writev = NULL, .pNetworkContext = &net };
-    MQTTConnectInfo_t ci = { .cleanSession = true, .keepAliveSeconds = KEEPALIVE_S,
+    MQTTConnectInfo_t ci = { .cleanSession = false,      /* keep the session and its queued commands */ .keepAliveSeconds = KEEPALIVE_S,
                              .pClientIdentifier = CLIENT_ID,
                              .clientIdentifierLength = sizeof CLIENT_ID - 1U };
     MQTTPublishInfo_t will = { .qos = MQTTQoS1, .retain = true,
@@ -114,19 +152,18 @@ static MQTTStatus_t startSession(void)
     MQTTSubscribeInfo_t sub = { .qos = MQTTQoS1, .pTopicFilter = "dev/d1/cmd",
                                 .topicFilterLength = 10, .noLocalOption = true,
                                 .retainAsPublishedOption = false,
-                                .retainHandlingOption = retainSendOnSub };
-    MQTTPublishInfo_t online = { .qos = MQTTQoS1, .retain = true,
-                                 .pTopicName = "dev/d1/status", .topicNameLength = 13,
-                                 .pPayload = "online", .payloadLength = 6 };
+                                .retainHandlingOption = retainDoNotSendonSub };   /* never run a stored command */
+    uint16_t nextId = mqtt.nextPacketId;            /* the records outlive the context: keep counting */
 
     memset(&mqtt, 0, sizeof mqtt);
-    memset(outRecords, 0, sizeof outRecords);       /* a clean start forgets the old session: so must these records */
-    memset(inRecords, 0, sizeof inRecords);
     s = MQTT_Init(&mqtt, &tr, nowMs, onEvent, &fb);
     if (s == MQTTSuccess)
         s = MQTT_InitStatefulQoS(&mqtt, outRecords, MAX_INFLIGHT, inRecords, MAX_INFLIGHT,
                                  ackProps, sizeof ackProps);
+    if (s == MQTTSuccess)
+        s = MQTT_InitRetransmits(&mqtt, storePacket, retrievePacket, clearPacket);
     if (s != MQTTSuccess) return s;
+    if (nextId != 0) mqtt.nextPacketId = nextId;
 
     /* CONNECT properties: tell the broker our limits so it cannot overrun the RAM we have. */
     (void)MQTTPropertyBuilder_Init(&cprops, cbuf, sizeof cbuf);
@@ -140,8 +177,6 @@ static MQTTStatus_t startSession(void)
     s = MQTT_Connect(&mqtt, &ci, &will, 5000, &present, &cprops, &wprops);
     if (s == MQTTSuccess)
         s = MQTT_Subscribe(&mqtt, &sub, 1, MQTT_GetPacketId(&mqtt), NULL);
-    if (s == MQTTSuccess)
-        s = MQTT_Publish(&mqtt, &online, MQTT_GetPacketId(&mqtt), NULL);
     return s;
 }
 
@@ -158,6 +193,14 @@ static MQTTStatus_t publishReading(const Reading_t *r, uint16_t id)
     (void)MQTTPropAdd_ContentType(&pb, "application/json", 16, MQTT_PROP_VALIDATE_PUBLISH);
     (void)MQTTPropAdd_MessageExpiry(&pb, 60, MQTT_PROP_VALIDATE_PUBLISH);   /* stale readings die */
     return MQTT_Publish(&mqtt, &p, id, &pb);
+}
+
+static MQTTStatus_t announce(void)
+{
+    MQTTPublishInfo_t p = { .qos = MQTTQoS1, .retain = true,
+                            .pTopicName = "dev/d1/status", .topicNameLength = 13,
+                            .pPayload = "online", .payloadLength = 6 };
+    return MQTT_Publish(&mqtt, &p, MQTT_GetPacketId(&mqtt), NULL);
 }
 
 static MQTTStatus_t sendReply(void)
@@ -179,21 +222,28 @@ static MQTTStatus_t runSession(void)
     static Reading_t cur;                           /* a reading taken from the queue and not yet accepted */
     static uint16_t  curId;                         /* its packet identifier, taken once */
     static bool have;
+    bool online = false;
 
     serverClosed = false;
     for (;;) {
+        if (!online) {                              /* waits for a free record after a resumed session */
+            MQTTStatus_t s = announce();
+            if (s == MQTTSuccess) online = true;
+            else if (s != MQTTNoMemory) return s;
+        }
         if (!have && xQueueReceive(readings, &cur, pdMS_TO_TICKS(20)) == pdTRUE) have = true;
         if (have) {
             if (curId == 0) curId = MQTT_GetPacketId(&mqtt);
             MQTTStatus_t s = publishReading(&cur, curId);
-            if (s == MQTTSuccess) { have = false; curId = 0; }
+            /* A collision means that the library already holds this identifier and sends the message itself. */
+            if (s == MQTTSuccess || s == MQTTStateCollision) { have = false; curId = 0; }
             else if (s != MQTTNoMemory) return s;
             else vTaskDelay(pdMS_TO_TICKS(2));      /* NoMemory: the in-flight window is full; keep the reading and let the acks in */
         }
         if (replyPending) {
-            replyPending = false;
             MQTTStatus_t s = sendReply();
-            if (s != MQTTSuccess && s != MQTTNoMemory) return s;
+            if (s == MQTTSuccess) replyPending = false;
+            else if (s != MQTTNoMemory) return s;
         }
         MQTTStatus_t s = MQTT_ProcessLoop(&mqtt);   /* receives, acks, sends PINGREQ as needed */
         if (s != MQTTSuccess && s != MQTTNeedMoreBytes) return s;

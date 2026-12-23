@@ -1,5 +1,6 @@
 """Chapter 8: coreMQTT 5.0.2 in a FreeRTOS task (POSIX port), run against a real Mosquitto broker."""
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -34,9 +35,10 @@ def show(rows):
 
 
 b = m.Broker().start()
+link = m.Proxy(b.port)                      # the task reaches the broker through this, so that the run can take the link down
 t0 = time.time()
 w = m.Watcher(b.port, ["dev/d1/#", "resp/#"], t0)
-app = subprocess.Popen([os.path.join(OUT, "mqtt_host"), str(b.port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+app = subprocess.Popen([os.path.join(OUT, "mqtt_host"), str(link.port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
 ar = Reader(app, "task ")
 print("== Connect, publish readings, answer a command")
 time.sleep(2.5)
@@ -57,6 +59,20 @@ time.sleep(1.2)
 show(ar.lines[n:])
 c.close()
 
+print("\n== The link is down for 4 s: a command is published meanwhile")
+n, n_w = len(ar.lines), len(w.rows)
+tk = time.time() - t0
+link.down = True
+link.cut()
+time.sleep(1)
+subprocess.run(["mosquitto_pub", "-p", str(b.port), "-q", "1", "-t", "dev/d1/cmd", "-m", '{"op":"led","on":0}'])
+time.sleep(3)
+link.down = False
+time.sleep(5)
+print(f"  link down at {tk:5.1f} s, up again at {tk + 4:5.1f} s")
+show(ar.lines[n:])
+print("  telemetry at the watcher:", " ".join(re.search(r'"t":(\d+\.\d)', l).group(1) for _, l in w.rows[n_w:] if "telemetry" in l))
+
 print("\n== The broker goes away for 6 s: readings queue up, the task backs off, then reconnects")
 n = len(ar.lines)
 tk = time.time() - t0
@@ -64,10 +80,9 @@ b.stop()
 time.sleep(6)
 b.start()
 w2 = m.Watcher(b.port, ["dev/d1/#"], t0, client_id="watch2")
-time.sleep(7)
+time.sleep(13)                              # the delay has grown: the earlier session lasted less than a minute
 print(f"  broker stopped at {tk:5.1f} s")
 show(ar.lines[n:])
-import re
 seen = [re.search(r"payload=b'(\{.*?\})'", l).group(1) for _, l in w2.rows if "telemetry" in l]
 print(f"  readings that reached the second watcher: {len(seen)}: " + " ".join(re.sub(r'\D*(\d+\.\d).*', r'\1', x) for x in seen))
 app.terminate()

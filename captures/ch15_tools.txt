@@ -1,0 +1,20 @@
+
+== tshark reads the capture of a session
+$ tshark -r session.pcap -d tcp.port==$PORT,mqtt -Y mqtt -T fields \
+    -e frame.number -e ip.len -e _ws.col.info -E separator=/s
+4 94 Connect Command
+6 63 Connect Ack
+8 70 Subscribe Request (id=1) [dev/d1/cmd]
+9 58 Subscribe Ack (id=1)
+10 85 Publish Message (id=2) [dev/d1/telemetry]
+11 57 Publish Ack (id=2)
+12 54 Ping Request
+13 54 Ping Response
+14 56 Disconnect Req
+$ tshark -r session.pcap -d tcp.port==$PORT,mqtt -Y mqtt.msgtype==3 -T fields \
+    -e mqtt.topic -e mqtt.msg -e mqtt.qos -E separator=/s
+dev/d1/telemetry 7b2274223a32312e357d 1
+
+== mosquitto_rr: one request, one reply
+$ mosquitto_rr -p $PORT -V mqttv5 -t dev/d1/cmd -e dev/d1/reply -m led=on -W 5
+led=on done

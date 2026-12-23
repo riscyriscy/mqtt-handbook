@@ -1,15 +1,15 @@
 --- arm-none-eabi-size -B -t m4/*.o
    text	   data	    bss	    dec	    hex	filename
-  10702	      0	      0	  10702	   29ce	m4/core_mqtt.o
-   1276	      0	      0	   1276	    4fc	m4/core_mqtt_prop_deserializer.o
-   1549	      0	      0	   1549	    60d	m4/core_mqtt_prop_serializer.o
-   9111	      0	      0	   9111	   2397	m4/core_mqtt_serializer.o
-   1559	      0	      0	   1559	    617	m4/core_mqtt_serializer_private.o
-   1729	      0	      0	   1729	    6c1	m4/core_mqtt_state.o
-   1647	      0	   1617	   3264	    cc0	m4/mqtt_task.o
-  27573	      0	   1617	  29190	   7206	(TOTALS)
+  10661	      0	      0	  10661	   29a5	m4/core_mqtt.o
+   1235	      0	      0	   1235	    4d3	m4/core_mqtt_prop_deserializer.o
+   1508	      0	      0	   1508	    5e4	m4/core_mqtt_prop_serializer.o
+   9070	      0	      0	   9070	   236e	m4/core_mqtt_serializer.o
+   1518	      0	      0	   1518	    5ee	m4/core_mqtt_serializer_private.o
+   1688	      0	      0	   1688	    698	m4/core_mqtt_state.o
+   1867	      0	   2417	   4284	   10bc	m4/mqtt_task.o
+  27547	      0	   2417	  29964	   750c	(TOTALS)
 --- the largest stack frames (bytes)
-528	startSession
+504	startSession
 288	MQTT_Connect
 184	mqttTask
 144	MQTT_Publish

@@ -6,12 +6,13 @@
     312	      0	      0	    312	    138	m4/MQTTSerializePublish.o
     290	      0	      0	    290	    122	m4/MQTTSubscribeClient.o
     206	      0	      0	    206	     ce	m4/MQTTUnsubscribeClient.o
-    956	      0	    272	   1228	    4cc	m4/d1_client.o
-   3374	      0	    276	   3650	    e42	(TOTALS)
+   1168	      0	    280	   1448	    5a8	m4/d1_client.o
+   3586	      0	    284	   3870	    f1e	(TOTALS)
 --- stack use per function (bytes, from -fstack-usage)
-176	mqtt_start	static
+192	mqtt_start	static
 96	mqtt_poll	static
 72	handle	static
+48	read_packet	static
 48	MQTTSerialize_publish	static
 40	MQTTSerialize_unsubscribe	static
 40	MQTTSerialize_subscribe	static
@@ -20,7 +21,6 @@
 32	MQTTSerialize_connect	static
 32	MQTTPacket_readnb	static
 32	MQTTPacket_read	static
-32	MQTTPacket_decode	static
 --- undefined symbols in the linked set
          U memcpy
          U net_readable

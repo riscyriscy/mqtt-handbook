@@ -1,7 +1,7 @@
 """Chapter 6: two failures of the first version of the d1 client, and the same two runs with the corrected client.
 A. A command is queued for the persistent session while the client is away. The broker sends it right after CONNACK,
    in front of the SUBACK that the client waits for.
-B. A QoS 1 command of 300 bytes, larger than the 256 byte buffer."""
+B. Twenty-five QoS 1 commands of 300 bytes, larger than the 256 byte buffer and more than the broker's window of 20."""
 import os
 import subprocess
 import sys
@@ -56,8 +56,9 @@ def scenario_b(exe):
         t0 = time.time()
         d1 = start(exe, b.port, rows, t0)
         time.sleep(1.5)
-        rows.append((time.time() - t0, "-- publish a 300 byte command at QoS 1 --"))
-        pub(b.port, "x" * 300)
+        rows.append((time.time() - t0, "-- publish 25 commands of 300 bytes at QoS 1 --"))
+        for _ in range(25):
+            pub(b.port, "x" * 300)
         time.sleep(3)
         rows.append((time.time() - t0, "-- publish led=off --"))
         pub(b.port, "led=off")
@@ -69,6 +70,6 @@ def scenario_b(exe):
 for exe in ("d1_naive", "d1_fast"):
     print(f"== {exe}: A, a command waits for the client in the persistent session")
     scenario_a(exe)
-    print(f"\n== {exe}: B, a 300 byte command")
+    print(f"\n== {exe}: B, 25 commands of 300 bytes")
     scenario_b(exe)
     print()

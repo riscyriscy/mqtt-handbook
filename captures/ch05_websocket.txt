@@ -1,0 +1,9 @@
+the upgrade request asks for the sub-protocol mqtt; the broker answers:
+  HTTP/1.1 101 Switching Protocols
+  Upgrade: WebSocket
+  Connection: Upgrade
+  Sec-WebSocket-Protocol: mqtt
+sent CONNECT: 18 bytes of MQTT in 24 bytes of frame
+  got CONNACK: 4 bytes of MQTT in 6 bytes of frame
+sent PINGREQ: 2 bytes of MQTT in 8 bytes of frame
+  got PINGRESP: 2 bytes of MQTT in 4 bytes of frame

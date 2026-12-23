@@ -11,6 +11,7 @@
 #endif
 #define BUFSZ         256
 
+unsigned mqtt_dropped;                          /* unused: this version keeps no count */
 static uint8_t  buf[BUFSZ];                      /* one buffer for TX and RX */
 static uint32_t last_tx, last_rx, last_ping, last_telemetry;
 

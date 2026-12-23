@@ -8,7 +8,7 @@ mosquitto_pub is a simple mqtt client that will publish a message on a single to
 == A broker that listens on one port, anonymous
 --- mosquitto.conf
 user root
-listener 52581 127.0.0.1
+listener 43805 127.0.0.1
 allow_anonymous true
 log_dest file $DIR/mosquitto.log
 log_type all
@@ -25,14 +25,17 @@ $ mosquitto_passwd -b $DIR/passwd d1 secret1
 $ mosquitto_passwd -b $DIR/passwd d2 secret2
 $ mosquitto_passwd -b $DIR/passwd ops opspw
 $ sed -E 's/(\$7\$[0-9]+\$[^$]{6})[^ ]*/\1.../' $DIR/passwd
-d1:$7$101$VlrU3T...
-d2:$7$101$wj6P/3...
-ops:$7$101$l1F4El...
+d1:$7$101$4vnHQu...
+d2:$7$101$VurVaz...
+ops:$7$101$XcIXuO...
 --- acl
 pattern readwrite dev/%u/#
+pattern write resp/#
 user ops
 topic read dev/#
-topic write cmd/#
+topic read resp/#
+topic write dev/+/cmd
+topic write dev/+/cfg
 ---
 $ mosquitto_pub -p $PORT -t dev/d1/temp -m 1
 Connection error: Connection Refused: not authorised.
@@ -45,13 +48,18 @@ Connection error: Not authorized
 Error: A network protocol error occurred when communicating with the broker.
 $ mosquitto_pub -p $PORT -u d1 -P secret1 -t dev/d1/temp -m 21.5
 $ mosquitto_pub -p $PORT -u d1 -P secret1 -t dev/d2/temp -m 99
+$ mosquitto_pub -p $PORT -u ops -P opspw -t dev/d1/cmd -m led=on -q 1
+$ mosquitto_pub -p $PORT -u d1 -P secret1 -t resp/ctrl -m ok -q 1
 ops subscriber printed:
 dev/d1/temp 21.5
+resp/ctrl ok
+d1 subscriber printed:
+dev/d1/cmd led=on
 broker log lines about the denied PUBLISH and the failed logins:
-  Client auto-53FD4628-66D1-B443-4F27-AB87EA0CD38F disconnected, not authorised.
-  Client auto-FFABC4CD-7906-F77F-DAC4-AAB1A64C029E disconnected, not authorised.
-  Client auto-0DE05885-DF40-9DFC-959F-E13010B71876 disconnected, not authorised.
-  Denied PUBLISH from auto-8694E793-5465-844D-3460-1C17287169A6 (d0, q0, r0, m0, 'dev/d2/temp', ... (2 bytes))
+  Client auto-9AEA8E44-2571-B7C5-8F82-448A8BBD2D8A disconnected, not authorised.
+  Client auto-35FF8E10-1C62-54D8-4DFB-9C88D075447C disconnected, not authorised.
+  Client auto-0DE04158-CC06-7BD4-E24E-9BCB75F670A5 disconnected, not authorised.
+  Denied PUBLISH from auto-7534BC4C-7FEF-D516-DE4E-212B35E6F288 (d0, q0, r0, m0, 'dev/d2/temp', ... (2 bytes))
 
 == Persistence: what survives a restart
   clean stop (SIGTERM): retained message after restart: state-on; queued QoS 1 message for the offline session: queued
@@ -71,22 +79,30 @@ $SYS/broker/bytes/sent 84
 
 == A bridge: two brokers, one connection between them
 site broker log:
-  Bridge local.vm.to-cloud doing local SUBSCRIBE on topic dev/#
+  Bridge local.vm.to-cloud doing local SUBSCRIBE on topic dev/+/telemetry
+  Bridge local.vm.to-cloud doing local SUBSCRIBE on topic dev/+/status
+  Bridge local.vm.to-cloud doing local SUBSCRIBE on topic resp/#
   Connecting bridge (step 1) to-cloud (127.0.0.1:CLOUDPORT)
   Connecting bridge (step 2) to-cloud (127.0.0.1:CLOUDPORT)
   Bridge vm.to-cloud sending CONNECT
   Received CONNACK on connection local.vm.to-cloud.
-  Bridge local.vm.to-cloud sending UNSUBSCRIBE (Mid: 2, Topic: dev/#)
-  Bridge local.vm.to-cloud sending SUBSCRIBE (Mid: 3, Topic: cmd/#, QoS: 1, Options: 0x00)
+  Bridge local.vm.to-cloud sending UNSUBSCRIBE (Mid: 2, Topic: dev/+/telemetry)
+  Bridge local.vm.to-cloud sending UNSUBSCRIBE (Mid: 3, Topic: dev/+/status)
+  Bridge local.vm.to-cloud sending UNSUBSCRIBE (Mid: 4, Topic: resp/#)
+  Bridge local.vm.to-cloud sending SUBSCRIBE (Mid: 5, Topic: dev/+/cmd, QoS: 1, Options: 0x00)
+  Bridge local.vm.to-cloud sending SUBSCRIBE (Mid: 6, Topic: dev/+/cfg, QoS: 1, Options: 0x00)
   Received PUBACK from local.vm.to-cloud (Mid: 1, RC:0)
   Received UNSUBACK from local.vm.to-cloud
+  Received UNSUBACK from local.vm.to-cloud
+  Received UNSUBACK from local.vm.to-cloud
   Received SUBACK from local.vm.to-cloud
-subscriber at the cloud broker (dev/# out): dev/d1/temp 21.5 | dev/cloudside/temp 99
-subscriber at the site broker (cmd/# in):  cmd/d1/reboot now
-subscriber at the site broker (dev/#, all local):  dev/d1/temp 21.5
+  Received SUBACK from local.vm.to-cloud
+subscriber at the cloud broker (dev/#): dev/d1/telemetry 21.5 | dev/d1/cmd reboot | dev/cloudside/telemetry 99
+subscriber at the site broker (dev/+/cmd): dev/d1/cmd reboot
+subscriber at the site broker (dev/#): dev/d1/telemetry 21.5 | dev/d1/cmd reboot
 
 == What the broker logs about a client that stops answering
-  New client connected from 127.0.0.1:37844 as quiet (p2, c1, k2).
+  New client connected from 127.0.0.1:51982 as quiet (p2, c1, k2).
   Sending CONNACK to quiet (0, 0)
   Client quiet has exceeded timeout, disconnecting.
 
@@ -98,4 +114,3 @@ subscriber at the site broker (dev/#, all local):  dev/d1/temp 21.5
   v5 client asking keepalive 300, max_keepalive 30: CONNACK flags=0000 len=12 session_present=0 code=0x00 props=[Server Keep Alive = 30; Topic Alias Maximum = 10; Receive Maximum = 20]
   after a 200 byte payload with message_size_limit 100: connection open
   log: Dropped too large PUBLISH from k (d0, q0, r0, m0, 'big', ... (200 bytes))
-rc=0

@@ -126,6 +126,18 @@ int main(void)
     CHECK("a command between CONNACK and SUBACK does not fail the start", mqtt_start() == 0);
     CHECK("and it reaches the application", cmd_calls == 1 && memcmp(cmd, "reboot", 6) == 0);
 
+    /* 13. A QoS 1 command too large for the buffer is dropped and still acknowledged. */
+    reset(); feed(CONNACK_OK, 4); feed(SUBACK_OK, 5); mqtt_start(); tx_len = 0;
+    big[0] = 0x32; big[15] = 0x56; big[16] = 0x78;              /* QoS 1, packet identifier 0x5678 */
+    feed(big, 393);
+    CHECK("a dropped QoS 1 command is acknowledged", mqtt_poll() == 0 && cmd_calls == 0 && tx_len == 4 && tx[0] == 0x40 && tx[2] == 0x56 && tx[3] == 0x78);
+
+    /* 14. A broker that refuses the subscription. */
+    reset(); feed(CONNACK_OK, 4);
+    const uint8_t refused[] = { 0x90, 0x03, 0x00, 0x01, 0x80 };
+    feed(refused, sizeof refused);
+    CHECK("SUBACK 0x80 makes start fail", mqtt_start() != 0);
+
     printf("%d tests, %d failed\n", tests, failures);
     return failures != 0;
 }

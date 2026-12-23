@@ -1,0 +1,16 @@
+
+== Subscription identifier, payload format and content type
+  subscribe with Subscription Identifier 7: SUBACK id=1 granted=0x01
+  publish of 52 bytes with Payload Format Indicator 1 and Content Type application/json
+  the subscriber receives a PUBLISH on dev/d1/telemetry with the properties
+    Subscription Identifier = 7
+    Payload Format Indicator = 1
+    Content Type = application/json
+
+== A topic alias above the maximum, and an alias of 0
+  CONNACK: CONNACK code=0x00 props=[Topic Alias Maximum = 10; Receive Maximum = 20]
+  PUBLISH with Topic Alias 11, maximum 10: DISCONNECT reason=0x94
+  PUBLISH with Topic Alias 0: DISCONNECT reason=0x82
+
+== Enhanced authentication on a broker without a plugin
+  CONNECT with Authentication Method SCRAM-SHA-256: CONNACK code=0x8C

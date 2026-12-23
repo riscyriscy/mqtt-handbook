@@ -22,4 +22,6 @@ pass  a SUBACK cut off after its first byte fails the start
 pass  QoS 1 PUBLISH without a packet identifier is refused
 pass  a command between CONNACK and SUBACK does not fail the start
 pass  and it reaches the application
-22 tests, 0 failed
+pass  a dropped QoS 1 command is acknowledged
+pass  SUBACK 0x80 makes start fail
+24 tests, 0 failed

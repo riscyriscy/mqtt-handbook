@@ -1,8 +1,8 @@
 == fault 1: a PUBLISH of QoS 1 with an empty topic and no packet identifier, in the client without the length test
 ERROR: libFuzzer: deadly signal
     #4 on_command fuzz_d1.c:23:27
-    #5 handle d1_client_noguard.c:60:9
-    #6 mqtt_poll d1_client_noguard.c:134:12
+    #5 handle d1_client_noguard.c:80:9
+    #6 mqtt_poll d1_client_noguard.c:160:12
     #7 LLVMFuzzerTestOneInput fuzz_d1.c:30:31
 
 == the same input in the client of Chapter 6

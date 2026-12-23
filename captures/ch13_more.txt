@@ -15,15 +15,15 @@ an unknown identity:
 
 TLS 1.2 with                client sent  broker sent  (handshake and CONNECT/CONNACK)
 a pre-shared key                    224          376
-a P-256 server certificate          321         1315
+a P-256 server certificate          321         1314
 
 == A revoked certificate
 $ openssl ca -revoke d1.crt
-Revoking Certificate 62BF57DAED3BDB5B9ACB2BCDBEDFA912007F86BF.
+Revoking Certificate 7C1E8F94B3177861CECBA38628484CF7A3566205.
 Database updated
 $ openssl ca -gencrl -out crl.pem
 $ openssl crl -in crl.pem -noout -nextupdate -text
-Next Update: Jan 17 16:52:10 2027 GMT
+Next Update: Jan 22 14:45:07 2027 GMT
     Serial Number: (the serial of d1)
 $ mosquitto_pub -d -p $PORT --cafile ca.crt --cert d2.crt --key d2.key \
     -i d2 -t dev/d2/temp -m 1
@@ -36,8 +36,37 @@ broker log:
   OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed
   Client <unknown> disconnected: Protocol error.
 
+== A list that is past its Next Update
+$ openssl ca -gencrl -crlsec 2 -out crl.pem    # a list that lasts 2 s
+$ mosquitto_pub -d -p $PORT --cafile ca.crt --cert d2.crt --key d2.key \
+    -i d2 -t dev/d2/temp -m 1    # d2 is not on the list
+Error: The connection was lost.
+OpenSSL Error[0]: error:0A000415:SSL routines::sslv3 alert certificate expired
+
+== Revoking a device that is connected
+$ openssl ca -gencrl -out crl.pem
+d2 connects: CONNACK flags=0000 len=2 session_present=0 code=0x00
+$ openssl ca -revoke d2.crt
+Revoking Certificate (the serial of d2).
+Database updated
+$ openssl ca -gencrl -out crl.pem
+$ kill -HUP <mosquitto>
+the open connection sends a PINGREQ: PINGRESP flags=0000 len=0
+d2 connects again: SSLV3_ALERT_CERTIFICATE_REVOKED
+
+== A key that never leaves the device
+$ openssl ecparam -name prime256v1 -genkey -noout -out d3.key      # on the device
+$ openssl req -new -key d3.key -subj /CN=d3 -out d3.csr               # on the device
+$ openssl x509 -req -in d3.csr -CA ca.crt -CAkey ca.key -CAcreateserial -sha256 \
+    -days 3650 -extfile client.ext -out d3.crt                        # at the certificate authority
+Certificate request self-signature ok
+subject=CN = d3
+$ openssl verify -purpose sslclient -CAfile ca.crt d3.crt
+d3.crt: OK
+the request that left the device: 343 bytes; it holds the public key and no private key
+
 size of the CRL file, DER, by number of revoked certificates (serial numbers of 20 bytes)
-       1 revoked:     213 bytes
-     100 revoked:    4078 bytes
-    1000 revoked:   39177 bytes
-   10000 revoked:  390180 bytes
+       1 revoked:     212 bytes
+     100 revoked:    4077 bytes
+    1000 revoked:   39178 bytes
+   10000 revoked:  390181 bytes

@@ -14,13 +14,28 @@ import mqttlab as m  # noqa: E402
 CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "certs.sh")
 
 
+NAMES = {}                                  # scratch directory -> the name that the output shows
+
+
+def tmpdir(name):
+    d = tempfile.mkdtemp()
+    NAMES[d] = name
+    return d
+
+
+def tidy(text):
+    for d, name in NAMES.items():
+        text = text.replace(d, name)
+    return re.sub(r"/tmp/\w+", "$DIR", text)
+
+
 def sh(cmd, show=True, timeout=20, env=None):
     if show:
-        print("$ " + re.sub(r"/tmp/\w+", "$DIR", cmd))
+        print("$ " + tidy(cmd))
     r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout, env=env)
     out = (r.stdout + r.stderr).strip()
     if out and show:
-        print(re.sub(r"/tmp/\w+", "$DIR", out))
+        print(tidy(out))
     return out
 
 
@@ -41,17 +56,17 @@ def section(t):
 
 
 section("A TLS listener and what a client sees when something is wrong")
-good = tempfile.mkdtemp()
+good = tmpdir("$DIR")
 mk(good, "d1", "d2")
 b, port = tls_broker(good)
 sh(f"mosquitto_pub -p {port} --cafile {good}/ca.crt -t dev/d1/temp -m 21.5 -d 2>&1 | head -3")
-other = tempfile.mkdtemp()
+other = tmpdir("$OTHER_CA")
 mk(other)
 sh(f"mosquitto_pub -d -p {port} --cafile {other}/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'")
 sh(f"mosquitto_pub -d -h 127.0.0.1 -p {port} -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'")
 b.close()
 
-names = tempfile.mkdtemp()
+names = tmpdir("$DIR")
 mk(names, SERVER_CN="broker.example")
 b, port = tls_broker(names)
 sh(f"mosquitto_pub -d -h localhost -p {port} --cafile {names}/ca.crt -t dev/d1/temp -m 21.5 2>&1 | grep -E 'CONNACK|rror'")
@@ -59,7 +74,7 @@ sh(f"mosquitto_pub -h localhost -p {port} --cafile {names}/ca.crt --insecure -t 
 b.close()
 
 section("The clock of the device is part of the certificate check")
-short = tempfile.mkdtemp()
+short = tmpdir("$DIR")
 mk(short, DAYS=30)
 b, port = tls_broker(short)
 print("the server certificate is valid for 30 days from today; today is " + sh("date -u +%Y-%m-%d", show=False))
@@ -67,24 +82,24 @@ base = f"mosquitto_pub -d -h localhost -p {port} --cafile {short}/ca.crt -t dev/
 for label, ft in (("the clock is right", ""), ("the clock is at the epoch, 1970-01-01", "faketime '1970-01-01 00:00:10' "),
                   ("the clock is 60 days ahead", "faketime -f '+60d' ")):
     cmd = ft + base
-    print(f"\n{label}\n$ " + re.sub(r"/tmp/\w+", "$DIR", cmd) + " 2>&1 | grep -E 'CONNACK|rror'")
+    print(f"\n{label}\n$ " + tidy(cmd) + " 2>&1 | grep -E 'CONNACK|rror'")
     r = subprocess.run(cmd + " 2>&1 | grep -E 'CONNACK|rror'; exit ${PIPESTATUS[0]}", shell=True, executable="/bin/bash", capture_output=True, text=True, timeout=20)
-    print(re.sub(r"/tmp/\w+", "$DIR", r.stdout.strip()))
+    print(tidy(r.stdout.strip()))
     print(f"exit status {r.returncode}")
 b.close()
 
 section("The same check by openssl, which names the reason")
 for label, at in (("1970-01-01", "0"), ("60 days ahead", str(int(time.time()) + 60 * 86400))):
     out = subprocess.run(f"openssl verify -attime {at} -CAfile {short}/ca.crt {short}/server.crt", shell=True, capture_output=True, text=True)
-    print(f"  clock {label}: " + " / ".join(l.strip() for l in (out.stdout + out.stderr).strip().splitlines()))
+    print(f"  clock {label}: " + " / ".join(tidy(l.strip()) for l in (out.stdout + out.stderr).strip().splitlines()))
 
 section("Client certificates: the identity is the certificate")
-b, port = tls_broker(good, extra="require_certificate true\nuse_identity_as_username true\nacl_file {dir}/acl", files={"acl": "pattern readwrite dev/%u/#\n"})
+b, port = tls_broker(good, extra="require_certificate true\nuse_identity_as_username true\nacl_file {dir}/acl", files={"acl": "pattern readwrite dev/%u/#\npattern write resp/#\n"})
 tail = f"-p {port} --cafile {good}/ca.crt"
 sh(f"mosquitto_pub -d {tail} -t dev/d1/temp -m 1 2>&1 | grep -E 'CONNACK|rror'")
 sh(f"mosquitto_pub {tail} --cert {good}/d1.crt --key {good}/d1.key -i d1 -t dev/d1/temp -m 21.5 -d 2>&1 | grep -E 'CONNACK|PUBLISH'")
 sh(f"mosquitto_pub {tail} --cert {good}/d1.crt --key {good}/d1.key -i d1 -t dev/d2/temp -m 99 -q 1 -d 2>&1 | grep -E 'PUBACK|Denied|PUBLISH'")
-rogue = tempfile.mkdtemp()
+rogue = tmpdir("$OTHER_CA")
 mk(rogue, "d1")
 sh(f"mosquitto_pub {tail} --cert {rogue}/d1.crt --key {rogue}/d1.key -i d1 -t dev/d1/temp -m 1 -d 2>&1 | grep -E 'CONNACK|rror'")
 print("broker log:")
