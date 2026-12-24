@@ -25,6 +25,10 @@ static struct mqtt_topic cmd_topic  = { .topic = MQTT_UTF8_LITERAL("dev/d1/cmd")
 static struct mqtt_subscription_list cmd_sub = { .list = &cmd_topic, .list_count = 1,
                                                  .message_id = 1 };
 
+#ifdef CONFIG_MQTT_LIB_TLS
+void d1_tls_setup(struct mqtt_client *client);
+#endif
+
 static int publish(const uint8_t *topic, uint32_t tlen, const void *data, uint32_t len,
                    bool retain, const struct mqtt_binstr *corr, bool telemetry)
 {
@@ -127,6 +131,9 @@ static void client_setup(void)
     client.rx_buf = rx_buf; client.rx_buf_size = sizeof rx_buf;
     client.tx_buf = tx_buf; client.tx_buf_size = sizeof tx_buf;
     client.transport.type   = MQTT_TRANSPORT_NON_SECURE;   /* MQTT_TRANSPORT_SECURE for TLS */
+#ifdef CONFIG_MQTT_LIB_TLS
+    d1_tls_setup(&client);               /* tls.c: switches the transport to TLS */
+#endif
 
     /* CONNECT properties: cap what the broker may send us. */
     client.prop.session_expiry_interval = 300;

@@ -160,7 +160,7 @@ int main(int argc, char **argv)
     mosquitto_subscribe_v5_callback_set(m, on_subscribe);
     mosquitto_message_v5_callback_set(m, on_message);
     mosquitto_publish_v5_callback_set(m, on_publish);
-    mosquitto_reconnect_delay_set(m, 1, 60, true);     /* 1 s doubling to 60 s */
+    mosquitto_reconnect_delay_set(m, 1, 60, true);     /* 1 s, growing to 60 s at most */
 
     mosquitto_property_add_int32(&cprops, MQTT_PROP_SESSION_EXPIRY_INTERVAL, 300);
     mosquitto_property_add_int16(&cprops, MQTT_PROP_RECEIVE_MAXIMUM, 8);

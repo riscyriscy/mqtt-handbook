@@ -1,0 +1,16 @@
+$ build_esp.sh ESP_MQTT_DIR BUILD_DIR CERT_DIR
+
+== TLS with a client certificate
+    0.2 s  esp   : connected, session present 0
+  watch : 3 readings received
+  broker: New client connected from 127.0.0.1:49382 as d1 (p2, c0, k30, u'd1').
+
+== A broker whose certificate another CA signed
+    0.0 s  esp   : esp-tls-mbedtls: mbedtls_ssl_handshake returned -0x2700
+    0.0 s  esp   : esp-tls-mbedtls: Failed to verify peer certificate!
+    0.0 s  esp   : esp-tls: Failed to open new connection
+    0.0 s  esp   : transport_base: Failed to open a new connection
+    0.0 s  esp   : mqtt_client: Error transport connect
+    0.0 s  esp   : error type 1
+    0.0 s  esp   : disconnected
+  broker: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca

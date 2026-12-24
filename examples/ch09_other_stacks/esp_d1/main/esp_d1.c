@@ -7,6 +7,13 @@
 #include "freertos/task.h"
 #include "mqtt_client.h"
 
+#ifdef D1_TLS                   /* the three PEM files that main/CMakeLists.txt embeds */
+extern const char ca_pem[] asm("_binary_ca_crt_start");
+extern const char crt_pem[] asm("_binary_d1_crt_start");
+extern const char key_pem[] asm("_binary_d1_key_start");
+/* the name in the URI is checked against the certificate of the broker */
+#define D1_BROKER_URI "mqtts://localhost:18883"
+#endif
 #ifndef D1_BROKER_URI
 #define D1_BROKER_URI "mqtt://127.0.0.1:18883"
 #endif
@@ -61,6 +68,11 @@ void app_main(void)
 
     const esp_mqtt_client_config_t cfg = {
         .broker.address.uri = D1_BROKER_URI,
+#ifdef D1_TLS
+        .broker.verification.certificate = ca_pem,       /* the CA that signed the broker */
+        .credentials.authentication.certificate = crt_pem,      /* who this device is */
+        .credentials.authentication.key = key_pem,
+#endif
         .credentials.client_id = "d1",
         .session.disable_clean_session = true,      /* keep the session and its queued commands */
         .session.keepalive = 30,

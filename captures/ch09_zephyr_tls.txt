@@ -1,0 +1,16 @@
+$ build_zephyr.sh ZEPHYR_DIR OUT_DIR CERT_DIR
+
+== TLS with a client certificate
+    0.0 s  zephyr: WARNING: Using a test - not safe - entropy source
+    0.1 s  zephyr: connected
+  watch : 4 readings received
+  broker: New client connected from 127.0.0.1:54122 as d1 (p5, c0, k30, u'd1').
+
+== A broker whose certificate another CA signed
+    0.0 s  zephyr: WARNING: Using a test - not safe - entropy source
+    0.0 s  zephyr: TCP connect failed
+    0.0 s  zephyr: retry in 1000 ms (plus jitter)
+    1.0 s  zephyr: TCP connect failed
+    1.0 s  zephyr: retry in 2000 ms (plus jitter)
+  broker: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+  broker: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca

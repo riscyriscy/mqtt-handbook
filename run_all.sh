@@ -41,12 +41,14 @@ run ch07_backoff        python3 $E/ch07_libmosquitto/backoff.py
 run ch08_run            python3 $E/ch08_coremqtt/run.py
 run ch08_size           sh $E/ch08_coremqtt/size.sh $FREERTOS_KERNEL $COREMQTT
 run ch09_zephyr_run     python3 $E/ch09_other_stacks/run_zephyr.py
+run ch09_zephyr_tls     python3 $E/ch09_other_stacks/run_zephyr_tls.py
 run ch09_zephyr_size    sh $E/ch09_other_stacks/build_zephyr_m3.sh $ZEPHYR_BASE $TP/cmsis $TP/cmsis_6 $SCRATCH/zephyr_m3
 run ch09_esp_defaults   sh $E/ch09_other_stacks/esp_defaults.sh $ESP_MQTT
 run ch09_esp_msg        python3 $E/ch09_other_stacks/esp_msg/run.py
 if [ -n "$IDF_PATH" ]; then       # ESP-IDF 5.5 with its environment exported, and libbsd-dev
 run ch09_esp_run        env ESP_BUILD=$SCRATCH/esp python3 $E/ch09_other_stacks/run_esp.py
-else echo "skipped ch09_esp_run (ESP-IDF is not set up)"; fi
+run ch09_esp_tls        env ESP_TLS_BUILD=$SCRATCH/esp_tls python3 $E/ch09_other_stacks/run_esp_tls.py
+else echo "skipped ch09_esp_run and ch09_esp_tls (ESP-IDF is not set up)"; fi
 run ch10_matching       python3 $E/ch10_payloads/matching.py
 run ch10_sizes          python3 $E/ch10_payloads/sizes.py
 run ch10_layout         sh -c "cc -Wall -o $SCRATCH/layout $E/ch10_payloads/layout.c && $SCRATCH/layout"
