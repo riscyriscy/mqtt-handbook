@@ -32,7 +32,7 @@ void d1_tls_setup(struct mqtt_client *client);
 static int publish(const uint8_t *topic, uint32_t tlen, const void *data, uint32_t len,
                    bool retain, const struct mqtt_binstr *corr, bool telemetry)
 {
-    static uint16_t id;
+    static uint16_t id = 1;              /* the SUBSCRIBE uses 1 */
     struct mqtt_publish_param p = {0};            /* zero it: the prop block has presence flags */
 
     p.message.topic.topic.utf8 = topic;
