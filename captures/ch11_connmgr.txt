@@ -1,0 +1,48 @@
+== every transition, with a fake link and a clock that the test sets
+pass  starts in connecting
+pass  an accepted CONNECT leads to connected
+pass  a healthy session stays connected
+pass  a link error leads to disconnected
+pass  disconnected closes the link and backs off
+pass  no attempt one millisecond early
+pass  the timer leads to connecting
+pass  failed attempts double the delay up to the cap
+pass  a session of 60 s does not reset the delay
+pass  a longer session resets the delay
+pass  jitter is added to the base
+pass  no early attempt when the counter wraps
+pass  the attempt is due after the wrap
+13 tests, 0 failed
+
+== Mosquitto is killed 2 s after the start and started again at 8 s
+    0.0 s  connecting -> connected
+    2.0 s  (broker killed)
+    2.0 s  connected -> disconnected
+    2.0 s  disconnected -> backing off (1.5 s)
+    3.5 s  backing off -> connecting
+    3.5 s  connecting -> disconnected
+    3.5 s  disconnected -> backing off (2.6 s)
+    6.1 s  backing off -> connecting
+    6.1 s  connecting -> disconnected
+    6.1 s  disconnected -> backing off (4.5 s)
+    8.1 s  (broker started)
+   10.6 s  backing off -> connecting
+   10.6 s  connecting -> connected
+
+== A broker that never sends the PUBACK of the announcement
+    0.0 s  connecting -> connected
+    5.0 s  no PUBACK for the announcement
+    5.0 s  connected -> disconnected
+    5.0 s  disconnected -> backing off (1.2 s)
+    6.3 s  backing off -> connecting
+    6.3 s  connecting -> connected
+
+== A broker that refuses the CONNECT with return code 5
+    0.0 s  connecting -> disconnected
+    0.0 s  disconnected -> backing off (1.0 s)
+    1.1 s  backing off -> connecting
+    1.1 s  connecting -> disconnected
+    1.1 s  disconnected -> backing off (2.9 s)
+    3.9 s  backing off -> connecting
+    3.9 s  connecting -> disconnected
+    3.9 s  disconnected -> backing off (5.6 s)

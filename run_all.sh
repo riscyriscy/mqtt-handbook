@@ -56,6 +56,7 @@ run ch11_storm          python3 $E/ch11_connections/storm.py
 run ch11_clientid       python3 $E/ch11_connections/clientid.py
 run ch11_keepalive      python3 $E/ch11_connections/keepalive.py
 run ch11_timeless       python3 $E/ch11_connections/timeless.py
+run ch11_connmgr        python3 $E/ch11_connections/run_connmgr.py
 run ch12_commands       python3 $E/ch12_commands/commands.py
 run ch12_request        python3 $E/ch12_commands/request.py
 run ch12_nagle          python3 $E/ch12_commands/nagle.py
