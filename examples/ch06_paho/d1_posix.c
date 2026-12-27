@@ -10,7 +10,8 @@
 
 static int fd = -1;
 
-int net_send(const uint8_t *buf, int len) { return (int)send(fd, buf, (size_t)len, 0); }
+int net_send(const uint8_t *buf, int len)
+{ return (int)send(fd, buf, (size_t)len, MSG_NOSIGNAL); }
 
 int net_recv(uint8_t *buf, int len)
 {

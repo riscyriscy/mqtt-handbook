@@ -24,7 +24,7 @@ Python 3.11 or later (3.13 was used), Mosquitto 2.0 with `mosquitto_pub` and `mo
 | Eclipse Paho Embedded C | commit 6035ea2d (2026-07-03, no release tag) |
 | coreMQTT | v5.0.2 |
 | FreeRTOS-Kernel | V11.3.3 |
-| Zephyr | v4.5.1, with the cmsis and cmsis_6 modules at the revisions of its manifest |
+| Zephyr | v4.5.1, with the cmsis, cmsis_6, mbedtls, tf-psa-crypto and tf-psa-crypto-drivers modules at the revisions of its manifest |
 | ESP-MQTT | commit 837df41 (component version 1.2.0) |
 | Eclipse Tahu (for `sparkplug_b.proto`) | commit 5736e40 (tag v1.0.7) |
 | Eclipse Mosquitto RSMB | commit 36fd4ba (version 1.3.0.2) |

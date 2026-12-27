@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ZEPHYR = os.environ.get("ZEPHYR_BASE", os.path.join(HERE, "..", "..", "third_party", "zephyr"))
 OUT = os.path.join(HERE, "out_zephyr")
 print("$ build_zephyr.sh", flush=True)
-subprocess.run([os.path.join(HERE, "build_zephyr.sh"), ZEPHYR, OUT], check=True)
+subprocess.run(["sh", os.path.join(HERE, "build_zephyr.sh"), ZEPHYR, OUT], check=True)
 t0 = time.time()
 
 

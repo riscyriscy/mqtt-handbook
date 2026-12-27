@@ -25,9 +25,9 @@ def decode(raw):
     return subprocess.run(["protoc", f"--proto_path={d}", f"--decode={MSG}", PROTO], input=raw, capture_output=True, check=True).stdout.decode()
 
 
-ndeath = encode(f"timestamp: {TS}\nmetrics {{ name: 'bdSeq' timestamp: {TS} datatype: 8 long_value: 3 }}")
+ndeath = encode(f"timestamp: {TS}\nmetrics {{ name: 'bdSeq' timestamp: {TS} datatype: 4 long_value: 3 }}")
 nbirth = encode(f"""timestamp: {TS} seq: 0
-metrics {{ name: 'bdSeq' timestamp: {TS} datatype: 8 long_value: 3 }}
+metrics {{ name: 'bdSeq' timestamp: {TS} datatype: 4 long_value: 3 }}
 metrics {{ name: 'Node Control/Rebirth' timestamp: {TS} datatype: 11 boolean_value: false }}
 metrics {{ name: 'Temperature' timestamp: {TS} datatype: 10 double_value: 21.5 }}
 metrics {{ name: 'Humidity' timestamp: {TS} datatype: 5 int_value: 40 }}""")

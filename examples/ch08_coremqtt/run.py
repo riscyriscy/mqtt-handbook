@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KERNEL = os.environ.get("FREERTOS_KERNEL", os.path.join(HERE, "..", "..", "third_party", "FreeRTOS-Kernel"))
 CORE = os.environ.get("COREMQTT", os.path.join(HERE, "..", "..", "third_party", "coreMQTT"))
 OUT = os.path.join(HERE, "out")
-subprocess.run([os.path.join(HERE, "build.sh"), KERNEL, CORE, OUT], check=True)
+subprocess.run(["bash", os.path.join(HERE, "build.sh"), KERNEL, CORE, OUT], check=True)
 t0 = time.time()
 
 

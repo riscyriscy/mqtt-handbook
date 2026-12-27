@@ -43,6 +43,8 @@ int32_t transport_recv(NetworkContext_t *ctx, void *buf, size_t n)
     return (int32_t)r;
 }
 
+/* The tick of the POSIX port is a signal, and it can interrupt connect() (EINTR). The attempt then counts as
+ * failed, and the task tries again after its delay. */
 int transport_connect(NetworkContext_t *ctx)
 {
     ctx->fd = socket(AF_INET, SOCK_STREAM, 0);

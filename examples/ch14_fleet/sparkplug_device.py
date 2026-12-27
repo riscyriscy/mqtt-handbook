@@ -44,8 +44,8 @@ def drain(c, label, t=0.5):
             print(f"  {label}: {topic}  {len(body)} bytes  retain={retain}")
 
 
-ndeath = encode(f"timestamp: {TS}\nmetrics {{ name: 'bdSeq' timestamp: {TS} datatype: 8 long_value: 0 }}")
-nbirth = lambda bd, seq: encode(f"timestamp: {TS} seq: {seq}\nmetrics {{ name: 'bdSeq' timestamp: {TS} datatype: 8 long_value: {bd} }}\nmetrics {{ name: 'Node Control/Rebirth' timestamp: {TS} datatype: 11 boolean_value: false }}")
+ndeath = encode(f"timestamp: {TS}\nmetrics {{ name: 'bdSeq' timestamp: {TS} datatype: 4 long_value: 0 }}")
+nbirth = lambda bd, seq: encode(f"timestamp: {TS} seq: {seq}\nmetrics {{ name: 'bdSeq' timestamp: {TS} datatype: 4 long_value: {bd} }}\nmetrics {{ name: 'Node Control/Rebirth' timestamp: {TS} datatype: 11 boolean_value: false }}")
 dbirth = encode(f"timestamp: {TS} seq: 1\nmetrics {{ name: 'Temperature' timestamp: {TS} datatype: 10 double_value: 21.5 }}\nmetrics {{ name: 'Humidity' timestamp: {TS} datatype: 5 int_value: 40 }}")
 ddata = encode(f"timestamp: {TS + 10000} seq: 2\nmetrics {{ name: 'Temperature' timestamp: {TS + 10000} datatype: 10 double_value: 21.6 }}")
 ddeath = encode(f"timestamp: {TS + 20000} seq: 3")

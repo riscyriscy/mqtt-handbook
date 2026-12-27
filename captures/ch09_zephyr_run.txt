@@ -1,5 +1,5 @@
 $ build_zephyr.sh
-2025728 zephyr.exe
+2031552 zephyr.exe
 
 == Connect, publish readings, answer a command
     0.0 s  zephyr: WARNING: Using a test - not safe - entropy source

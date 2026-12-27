@@ -1,5 +1,5 @@
 topic namespace: spBv1.0/<group_id>/<message_type>/<edge_node_id>[/<device_id>]
-will topic for the node: spBv1.0/Plant1/NDEATH/node1, payload 27 bytes: 08 80 d0 ea b6 b7 33 12 12 0a 05 62 64 53 65 71 18 80 d0 ea b6 b7 33 20 08 58 03
+will topic for the node: spBv1.0/Plant1/NDEATH/node1, payload 27 bytes: 08 80 d0 ea b6 b7 33 12 12 0a 05 62 64 53 65 71 18 80 d0 ea b6 b7 33 20 04 58 03
 NBIRTH payload: 120 bytes with 4 metrics; NDATA with one metric: 42 bytes (the same in JSON: 129 bytes)
 
 the SCADA side subscribes to spBv1.0/# and sees:
@@ -12,7 +12,7 @@ decoded NDEATH payload (protoc --decode):
   metrics {
     name: "bdSeq"
     timestamp: 1767225600000
-    datatype: 8
+    datatype: 4
     long_value: 3
   }
 
@@ -21,7 +21,7 @@ decoded NBIRTH payload:
   metrics {
     name: "bdSeq"
     timestamp: 1767225600000
-    datatype: 8
+    datatype: 4
     long_value: 3
   }
   metrics {

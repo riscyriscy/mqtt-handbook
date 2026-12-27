@@ -88,10 +88,15 @@ static void on_mqtt(struct mqtt_client *c, const struct mqtt_evt *evt)
             uint8_t *dst = got < sizeof body ? body + got : scratch;
             uint32_t room = got < sizeof body ? sizeof body - got : sizeof scratch;
             int n = mqtt_read_publish_payload(c, dst, MIN(left, room));
+            if (n == -EAGAIN) {                    /* the rest is still on its way */
+                struct zsock_pollfd more = { c->transport.tcp.sock, ZSOCK_POLLIN };
+                if (zsock_poll(&more, 1, 2000) > 0) { continue; }
+            }
             if (n <= 0) { break; }
             got += n; left -= n;
         }
-        if (got > sizeof body) {                   /* never act on part of a command */
+        if (left > 0) { connected = false; break; }   /* incomplete: send no PUBACK */
+        if (got > sizeof body) {
             printk("cmd dropped: %u bytes is too long\n", got);
         } else {
             printk("cmd: %.*s\n", (int)got, body);
